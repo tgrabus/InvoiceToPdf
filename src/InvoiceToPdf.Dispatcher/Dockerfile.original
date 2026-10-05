@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY global.json Directory.Build.props ./
+COPY src/InvoiceToPdf.Dispatcher/InvoiceToPdf.Dispatcher.csproj src/InvoiceToPdf.Dispatcher/
+COPY src/InvoiceToPdf.ServiceDefaults/InvoiceToPdf.ServiceDefaults.csproj src/InvoiceToPdf.ServiceDefaults/
+
+RUN dotnet restore src/InvoiceToPdf.Dispatcher/InvoiceToPdf.Dispatcher.csproj
+
+COPY src/InvoiceToPdf.Dispatcher/ src/InvoiceToPdf.Dispatcher/
+COPY src/InvoiceToPdf.ServiceDefaults/ src/InvoiceToPdf.ServiceDefaults/
+
+RUN dotnet publish src/InvoiceToPdf.Dispatcher/InvoiceToPdf.Dispatcher.csproj -c Release --no-restore -o /out /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS runtime
+LABEL com.azure.containerizationassist.createdby="containerization-assist"
+WORKDIR /app
+COPY --from=build /out/ ./
+USER $APP_UID
+
+# HEALTHCHECK: skipped because this shell-less scaffold has no production health probe.
+
+ENTRYPOINT ["dotnet", "InvoiceToPdf.Dispatcher.dll"]

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+TestResults/
+artifacts/
+aspire-output/
+.aspire/
+.bootstrap-scaffold/
+.env
+.env.*
+!.env.example

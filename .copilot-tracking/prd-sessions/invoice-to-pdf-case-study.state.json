@@ -1,0 +1,50 @@
+{
+  "prdFile": "docs/prds/invoice-to-pdf-case-study.md",
+  "lastAccessed": "2026-10-01",
+  "currentPhase": "requirements-gathering",
+  "questionsAsked": ["synchronous-comparison-priority", "cloud-spending-ceiling", "benchmark-repetition-count", "api-access-method", "processing-attempt-limit", "budget-vs-repetitions", "hosting-hard-cap-options", "azure-subscription-offer-and-credit", "azure-spending-limit-enabled", "eur100-budget-basis", "inquiry-evaluation-window", "qualified-inquiry-definition", "qualified-inquiry-target"],
+  "answeredQuestions": {
+    "product-name": "InvoiceToPdf educational architecture case study",
+    "target-users": "Software Architect readers; author operates benchmark",
+    "core-problem": "Need inspectable code, infrastructure, trade-offs, and repeatable evidence for scalable Chromium PDF generation",
+    "mvp-timeline": "Five weeks, after hours, no fixed deadline",
+    "public-access": "Public case study; only author can call deployed generation API",
+    "benchmark-scope": "Two invoice profiles, three eligible complete incident-free runs per one- and three-instance configuration, costs and incidents disclosed",
+    "synchronous-comparison-priority": "Synchronous variant will not be implemented or benchmarked in MVP",
+    "cloud-spending-ceiling": "EUR 100 per billing month is estimated available headroom from shared Azure credits, not a hard project cap; author can free credits from other resources if needed",
+    "benchmark-repetition-count": "Three eligible complete incident-free runs per profile/instance configuration",
+    "api-access-method": "Author-held token required for generation, status and PDF access APIs",
+    "processing-attempt-limit": "Three started processing attempts per task by default; service downtime does not consume an attempt",
+    "budget-vs-repetitions": "When shared Azure credits are insufficient, author can free capacity from other resources or continue after next credit refresh before completing all eligible runs",
+    "hosting-hard-cap-options": "Azure is preferred; author reports MSDN/Visual Studio subscriber credits starting around EUR 130/month, shared with other resources, and stop at credit exhaustion; EUR 100 is only estimated project headroom",
+    "azure-subscription-offer-and-credit": "MSDN/Visual Studio subscriber offer with monthly credits starting around EUR 130; exact subscription tier and coverage unverified; supersedes earlier EUR 120 estimate",
+    "azure-spending-limit-enabled": "Author reports Azure stops usage when shared credits run out; exact tier and billing coverage unverified",
+    "eur100-budget-basis": "EUR 100 is estimated monthly project headroom from shared Azure credits, not a hard usage cap; author can free credits from other resources if needed",
+    "inquiry-evaluation-window": "Three months from case study publication",
+    "qualified-inquiry-definition": "Only direct requests to discuss implementing a similar solution; technical questions, comments and general feedback alone do not qualify",
+    "qualified-inquiry-target": "At least 2 qualifying direct implementation discussion requests within three months from case study publication"
+  },
+  "referencesProcessed": [
+    {
+      "file": "context/foundation/shape-notes.md",
+      "status": "analyzed",
+      "timestamp": "2026-09-30",
+      "keyFindings": "Architecture case study with author-only async PDF API, durable task recovery, two synthetic profiles, one-/three-instance benchmarks and public evidence; numeric targets deferred until baseline",
+      "integratedSections": ["executive-summary", "problem-definition", "users", "scope", "requirements", "metrics", "risks", "references"],
+      "conflicts": [],
+      "pendingActions": ["Establish single-instance baseline and batch deadline"]
+    }
+  ],
+  "nextActions": [
+    "Verify exact MSDN/Visual Studio subscription tier, credit exhaustion behavior and charge coverage before paid deployment",
+    "Establish single-instance baseline before choosing batch deadline",
+    "Choose token verification mechanism without publishing the token"
+  ],
+  "qualityChecks": ["context-defined", "personas-defined", "scope-defined", "requirements-drafted", "goals-provisional", "audience-metric-defined", "numeric-targets-open", "final-approval-pending"],
+  "userPreferences": {
+    "detail-level": "comprehensive",
+    "question-style": "structured",
+    "language": "Polish shape notes; PRD working draft in English",
+    "question-language": "Polish"
+  }
+}

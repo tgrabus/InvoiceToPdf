@@ -2,90 +2,47 @@
 project: InvoiceToPdf
 context_type: greenfield
 created: 2026-09-24
-updated: 2026-09-30
+updated: 2026-10-02
+checkpoint:
+  current_phase: 8
+  phases_completed: [1, 2, 3, 4, 5, 6, 7]
+  gray_areas_resolved:
+    - topic: Wznowienie discovery
+      decision: Uzupełnienie braków od etapu 4 bez powtarzania wcześniejszych uzgodnień.
+    - topic: Reguła działania
+      decision: Jedno zadanie kończy się PDF-em albo jawnym błędem; maksymalnie trzy rozpoczęte próby, sam przestój nie zużywa prób.
+    - topic: Progi benchmarku
+      decision: Termin ukończenia około 15 tys. PDF-ów i liczbowy próg stabilności renderowania zostaną ustalone po baseline, przed oceną finalnych benchmarków.
+    - topic: Główny scenariusz
+      decision: Autor wybiera wariant faktury i dodatnią liczbę w narzędziu testowym, które wysyła osobne żądanie na każdy PDF.
+    - topic: Czas przyjęcia zadania
+      decision: Próg liczbowy zostanie ustalony po baseline, przed finalnymi benchmarkami.
+    - topic: Obciążenie
+      decision: Zamknięta seria około 15 tys. żądań; brak stałego celu QPS, tempo wysyłania raportowane dla każdego testu.
+    - topic: Kontrola wizualna
+      decision: Próbka ustalana i podawana dla każdego przebiegu, z kontrolą obu profili, bez stałego minimum.
+    - topic: Przegląd istniejących FR
+      decision: Autor wybrał domknięcie braków bez ponownej rundy kontrargumentów dla 11 istniejących FR; nie zapisano fikcyjnych rozstrzygnięć tej rundy.
+    - topic: Finalizacja
+      decision: Autor zatwierdził notatki i aktualizację istniejącego PRD do statusu reviewed, z trzema decyzjami odroczonymi po baseline.
+  frs_drafted: 11
+  quality_check_status: accepted
+product_type: api
+target_scale:
+  users: small
+  qps: No sustained-arrival target; submission rate recorded per finite batch
+  data_volume: roughly 15,000 PDFs per monthly batch
 timeline_budget:
   mvp_weeks: 5
   hard_deadline: null
   after_hours_only: true
-checkpoint:
-  current_phase: 4
-  phases_completed: [1, 2, 3]
-  gray_areas_resolved:
-    - topic: primary persona
-      decision: Software Architect
-    - topic: publication purpose
-      decision: Educational architecture case study that builds visibility and leads to implementation inquiries
-    - topic: credibility evidence
-      decision: Reproducible benchmark, working code and infrastructure, trade-off analysis, and anonymized production experience
-    - topic: access model
-      decision: Public case study without authentication or role separation
-    - topic: benchmark API access
-      decision: Only the author can invoke the deployed benchmark API in MVP; public code and results do not imply public API access
-    - topic: public demonstration
-      decision: Public case study with preview PDFs and published benchmark results; no visitor-run live demo in MVP, revisit after interest is demonstrated
-    - topic: benchmark objective
-      decision: Show fixed-batch completion time and system completion rate normalized by the declared instance count under queued load; set the target after baseline measurement, without claiming a sustained maximum from a short batch
-    - topic: scaling comparison
-      decision: Compare the time and cost of generating the same series of PDFs with one and three instances; use the measured single-instance rate for capacity estimates and the three-instance result to check scaling assumptions, not to guarantee linear scaling beyond three
-    - topic: batch completion
-      decision: Size the solution to finish a monthly batch of around 15,000 PDFs within a specified deadline, to be set after baseline measurement; measure batch completion separately from individual rendering time, and treat the historical one-hour result as a reference, not an MVP target
-    - topic: failed documents
-      decision: Report irrecoverable PDF generation failures as evidence of instability; do not endlessly retry documents that cannot be generated
-    - topic: worker failure recovery
-      decision: Unfinished tasks wait during service downtime and are retried when processing resumes; downtime does not consume the per-task attempt limit, and tasks that exhaust it or cannot be generated reach a reported failed state; set the limit later
-    - topic: task recovery visibility
-      decision: Store and expose the number of times each task was resumed so the author can distinguish recovered tasks from those completed without interruption
-    - topic: benchmark validity
-      decision: Compare typical time and cost only for complete runs on supported inputs without incidents; publish incident runs separately even if recovery delivers all PDFs, and disclose that visual quality is checked only on a sample
-    - topic: benchmark repetitions
-      decision: Repeat each test configuration several times, retain individual results, and publish the mean; establish a measured baseline before testing example batches such as 10,000 PDFs, without treating that batch size as a success threshold
-    - topic: benchmark document profiles
-      decision: Include a short single-page invoice and a longer multi-page invoice in the MVP; measure each profile separately with one and three instances
-    - topic: public demo boundary
-      decision: The author runs benchmarks on an online deployment and publishes the results; a visitor-run demo is explicitly outside the MVP
-    - topic: reproducible delivery
-      decision: MVP includes a repeatable author-run way to provision the environment and deploy the application end to end; publish setup instructions, but do not require independent third-party deployment; Terraform is a candidate implementation
-    - topic: source publication
-      decision: Publish the newly developed MVP application code and deployment scripts in a public repository for transparency and inspection, without positioning them as a paid product
-    - topic: client material boundary
-      decision: Use prior client work only as historical reference; write the public application, invoice templates, and synthetic data anew without copying client materials
-    - topic: audience validation
-      decision: Share the published case study with an existing network of architects and developers; inquiries about implementing a similar solution are the signal for considering a later public demo
-    - topic: author benchmark interface
-      decision: In MVP the author starts tests through the API and manually collects results and infrastructure measurements; a browser panel is deferred until after MVP
-    - topic: instance count evidence
-      decision: Record the declared instance count with each test and calculate average completion rate per instance from total completed PDFs, series duration and instance count; do not collect actual per-instance activity evidence in MVP
-    - topic: live test results
-      decision: Identify generated and failed invoices from test results and monitor infrastructure manually; live charts and a browser-based invoice list are deferred
-    - topic: test cancellation
-      decision: Cancelling a running test is outside the API-only MVP
-    - topic: batch size
-      decision: An external test tool sends any positive number of near-simultaneous API requests; each request generates one PDF, and the MVP sets no fixed batch-size cap
-    - topic: generator API contract
-      decision: One API request starts one PDF task and promptly confirms acceptance; the PDF is produced later, and the generator does not create a whole batch from a single request
-    - topic: result correlation
-      decision: Use identifiers to link each accepted request to its eventual PDF or error and to the corresponding test run
-    - topic: result lookup
-      decision: The author polls the API by task identifier to learn whether PDF generation completed or failed
-    - topic: task state persistence
-      decision: Use a shared durable task registry so task status can be read across processor instances and survives an instance restart; choose the technology later
-    - topic: measurement granularity
-      decision: Measure successful batch duration from sending the first API request to the last PDF becoming ready, including API submission; also record individual rendering times and success/failure counts, without measuring per-job queue wait or presenting accepted-to-ready latency as a general performance characteristic
-    - topic: generated PDF retention
-      decision: Keep generated PDFs available for inspection for one day after the run completes
-    - topic: benchmark report retention
-      decision: Publish and retain test reports, configuration, and raw measurements as long-term case study evidence after generated PDFs expire
-    - topic: MVP timeline
-      decision: Five weeks of after-hours work, with the sustained effort explicitly accepted
-  frs_drafted: 7
-  quality_check_status: pending
 ---
 
 # Shape Notes
 
 ## Vision & Problem Statement
 
-Software Architect potrzebuje praktycznego materiału pokazującego, jak skalować generowanie faktur PDF z użyciem Chromium. Sam opis rozwiązania nie wystarcza do oceny jego jakości. Potrzebne są decyzje architektoniczne, kompromisy, działający kod i infrastruktura oraz powtarzalny benchmark wydajności.
+Software Architect potrzebuje praktycznego materiału pokazującego, jak skalować generowanie faktur PDF. Sam opis rozwiązania nie wystarcza do oceny jego jakości. Potrzebne są decyzje architektoniczne, kompromisy, działający kod i infrastruktura oraz powtarzalny benchmark wydajności.
 
 Case study połączy materiał edukacyjny z portfolio technicznym i ofertą współpracy przy wdrożeniu podobnego rozwiązania. Wiarygodność będzie wynikać z odtwarzalnych pomiarów, jawnej analizy decyzji, publicznego repozytorium z nowym kodem i skryptami oraz zanonimizowanych doświadczeń z wcześniejszego wdrożenia produkcyjnego. Publikacja ma być udostępniana dalej, zwiększać widoczność autora i prowadzić zainteresowane osoby do bezpośredniego kontaktu. Decyzja o usłudze wdrożeniowej lub przyszłym produkcie SaaS pozostaje otwarta.
 
@@ -94,14 +51,6 @@ Case study połączy materiał edukacyjny z portfolio technicznym i ofertą wsp�
 Główną personą jest Software Architect oceniający sposób rozwiązania problemu skalowalnego generowania PDF. Sięga po case study, gdy szuka wiedzy technicznej, porównuje warianty architektury lub ocenia kompetencje potencjalnego partnera do wdrożenia. Oczekuje mierzalnych wyników, działającego rozwiązania i uzasadnienia kompromisów, nie samych deklaracji.
 
 Autor ma sieć kontaktów wśród architektów i developerów, którym może pokazać opublikowany materiał. Zapytania o wdrożenie podobnego rozwiązania po publikacji będą sygnałem zainteresowania i podstawą do rozważenia publicznego demo; nie zakłada się z góry potwierdzonego popytu.
-
-## Access Control
-
-Case study jest publicznie dostępne bez logowania i bez podziału na role. Tylko autor może wywoływać API wdrożonego online generatora, uruchamiać testy i publikować metodę, konfigurację oraz wyniki dużego benchmarku. Sposób egzekwowania dostępu do API zostanie wybrany później; odwiedzający nie uruchamiają generatora w MVP.
-
-Profile faktur użyte w dużym benchmarku są wybierane przez autora na potrzeby pomiarów. Ewentualne demo dla klienta korzystałoby z gotowych danych syntetycznych bez edycji faktury; wybór jednego lub dwóch wariantów pozostaje otwarty.
-
-Publiczne uruchamianie generatora przez odwiedzających i panel przeglądarkowy nie należą do MVP. Powrót do panelu i małego demo jest możliwy po pierwszej publikacji, jeśli pojawi się zainteresowanie. Kod nowego rozwiązania i skrypty wdrożeniowe są publicznie dostępne do wglądu w repozytorium.
 
 ## Success Criteria
 
@@ -113,8 +62,9 @@ Publiczne uruchamianie generatora przez odwiedzających i panel przeglądarkowy 
 
 ### Secondary
 
-* Wyniki asynchronicznego procesora są porównane z wariantem synchronicznym, który ogranicza liczbę równoległych generowań i kolejkuje nadmiar żądań wewnątrz usługi.
-* Uruchamianie małego demo przez odwiedzających może zostać rozważone po MVP, jeśli case study wzbudzi zainteresowanie.
+* Co najmniej 2 bezpośrednie prośby o rozmowę na temat wdrożenia podobnego rozwiązania w ciągu trzech miesięcy od publikacji case study. Pytania techniczne, komentarze i ogólna informacja zwrotna bez prośby o taką rozmowę nie są zaliczane. Ocena zainteresowania jest oddzielona od odbioru MVP.
+
+Małe publiczne demo może zostać rozważone po publikacji, ale zainteresowanie nie zobowiązuje do jego zbudowania. Porównanie z wariantem synchronicznym nie należy do MVP zgodnie z późniejszymi ustaleniami.
 
 ### Guardrails
 
@@ -126,7 +76,7 @@ Publiczne uruchamianie generatora przez odwiedzających i panel przeglądarkowy 
 * Stan zadania pozostaje dostępny do odczytu niezależnie od instancji obsługującej zapytanie i po restarcie pojedynczej instancji.
 * Zadanie przerwane awarią instancji nie ginie: podczas niedostępności usługi czeka, a po jej powrocie jest ponownie podejmowane, o ile nie wyczerpało zdefiniowanego limitu prób przetworzenia. Sam przestój nie zużywa prób. Po wyczerpaniu limitu lub gdy PDF nie może powstać zadanie kończy się jawnym błędem.
 * Udany przebieg serii zawiera dokładnie jeden wynikowy PDF dla każdej faktury; przebieg z choć jednym końcowym błędem pozostaje wynikiem nieudanym, który jest raportowany oddzielnie.
-* Wygląd i treść PDF-ów są sprawdzane wybiórczo dla obu wariantów faktury. Raport nie przypisuje tej kontroli wszystkim plikom ani nie deklaruje braku pustych, uszkodzonych lub uciętych PDF-ów w całej serii.
+* Wygląd i treść PDF-ów są sprawdzane wybiórczo dla obu wariantów faktury. Próbka jest ustalana i podawana dla każdego przebiegu bez stałego minimum. Raport nie przypisuje tej kontroli wszystkim plikom ani nie deklaruje braku pustych, uszkodzonych lub uciętych PDF-ów w całej serii.
 * Autor może zlecić narzędziu testowemu dowolną dodatnią liczbę niemal równoczesnych wywołań API; MVP nie narzuca stałego limitu wielkości serii ani nie umożliwia jej anulowania po uruchomieniu. Autor akceptuje ryzyko kosztu błędnie zleconego testu.
 * Wygenerowane PDF-y pozostają dostępne do sprawdzenia przez jeden dzień po zakończeniu testu; później nie wymagają dalszego przechowywania.
 * Opublikowany raport z testu, konfiguracja i surowe wyniki pomiarów pozostają dostępne długoterminowo jako dowód w case study również po usunięciu wynikowych PDF-ów.
@@ -140,9 +90,62 @@ Publiczne uruchamianie generatora przez odwiedzających i panel przeglądarkowy 
 * Kod, szablony, dokumenty i wyniki mogą wykorzystywać wyłącznie neutralne dane syntetyczne.
 * Publiczne repozytorium nie zawiera kodu, szablonów ani innych materiałów skopiowanych z projektu klienta; wcześniejsze wdrożenie służy jedynie jako referencja doświadczenia.
 
-## Benchmark Scope
+## User Stories
+
+### US-01: Autor wybiera fakturę, ustawia liczbę i uruchamia serię
+
+* **Given** autor ma uprawniony dostęp do generatora i dwa ustalone warianty syntetycznej faktury: jednostronicowy i wielostronicowy.
+* **When** w narzędziu testowym wybiera wariant faktury, ustawia dodatnią liczbę faktur i uruchamia wysyłanie osobnego żądania dla każdego PDF-a.
+* **Then** każde przyjęte zadanie ma identyfikator, po którym autor odczytuje jego stan i wynik; zadanie kończy się jednym PDF-em albo jawnym błędem.
+
+#### Acceptance Criteria
+
+* Potwierdzenie przyjęcia nie oznacza udanego wygenerowania PDF-a.
+* Autor rozlicza żądania oraz identyfikatory zadań przyjętych, ukończonych i zakończonych błędem.
+* Udany przebieg zawiera dokładnie jeden PDF dla każdej faktury; PDF-y są dostępne przez 24 godziny po zakończeniu przebiegu.
+* Przebiegi niekompletne i z incydentami są publikowane oddzielnie z przyczyną wyłączenia ze średniej typowej wydajności.
+* Jedna czynność autora uruchamia serię w narzędziu testowym, nie jedno zbiorcze żądanie do API.
+
+## Functional Requirements
+
+### Submission and results
+
+- FR-001: Author can select either fixed synthetic single-page or multi-page invoice without editing data and visually check samples from both profiles. Priority: must-have
+- FR-002: Author can select an invoice variant and a positive invoice count in the test tool and start near-simultaneous separate requests, one PDF task per API request, receiving a unique task ID for every accepted request, with no single-request batch API or fixed series cap. Priority: must-have
+- FR-003: Author can correlate each accepted task with its test run and eventual PDF or explicit error, reconciling accepted, completed, and failed task IDs, with one PDF per invoice in a successful run. Priority: must-have
+- FR-004: Author can read pending/processing/succeeded/failed state, result or error, and resume count by task ID, distinguishing unfinished from terminal tasks, with zero resumes meaning no interruption. Priority: must-have
+
+### Recovery and PDF access
+
+- FR-005: Author can recover interrupted work after service returns, with task status preserved across instances and restart, no accepted task lost, downtime alone consuming no processing attempt, resume count reflecting recovery, and three started processing attempts maximum by default. Priority: must-have
+- FR-006: Author can identify explicit failure for unsupported input, unrenderable tasks, or tasks exhausting three unsuccessful started processing attempts by default, without indefinite retries or downtime consuming an attempt. Priority: must-have
+- FR-007: Author can download successful PDFs for one day after the run completes, with later PDF retention not required and reports outliving PDFs. Priority: must-have
+
+### Measurement and publication
+
+- FR-008: Author can record per-task render start/end and resume count, and run start/end, accepted/success/failure counts, profile, declared instance count, and configuration, supporting recomputation of batch duration and average completions per declared instance. Priority: must-have
+- FR-009: Author can perform three eligible complete incident-free runs per profile and instance count and publish individual results, their mean, and time/cost for same-sized one- and three-instance series, publishing incident and incomplete runs separately with exclusion reasons and no completed-batch duration for an incomplete run. Priority: must-have
+- FR-010: Software Architect can inspect a public case study linking methodology, configuration, raw results, trade-offs, limitations, preview PDFs, and a public repository with fresh code and deployment instructions, without login and with no visitor API access. Priority: must-have
+- FR-011: Author can provision and deploy the complete solution online with documented steps and scripts, repeating deployment from a clean environment and reaching a working restricted API, without third-party reproduction being a gate. Priority: must-have
+
+Wymagania FR-001 do FR-011 pochodzą z późniejszego PRD; FR-002 doprecyzowano zgodnie z odpowiedzią autora z 2026-10-02. Ponowną rundę kontrargumentów pominięto na jego życzenie.
+
+## Non-Functional Requirements
+
+* NFR-001: Każde przyjęte zadanie osiąga jeden jawny wynik końcowy po powrocie usługi. Test restartu wykazuje zero utraconych przyjętych zadań i maksymalnie trzy rozpoczęte próby na zadanie przy domyślnym limicie; sam przestój nie zużywa próby.
+* NFR-002: Generowanie, odczyt statusu i pobranie PDF-a wymagają tokenu autora. Brak tokenu lub błędny token powoduje odmowę dostępu; poprawny token działa. Dane i token są chronione podczas przesyłania, a token nie trafia do publicznego kodu, raportów ani logów.
+* NFR-003: Faktury i publiczne artefakty są syntetyczne i oryginalne. Zero kodu, danych, szablonów klienta i danych uwierzytelniających w publikowanych materiałach.
+* NFR-004: Czas ukończenia zamkniętej serii obejmuje wysyłanie żądań i jest oddzielony od czasu renderowania pojedynczych PDF-ów. Liczbowy próg czasu przyjęcia zadania, termin ukończenia około 15 tys. PDF-ów i kryterium stabilności renderowania są ustalane po baseline, przed finalnymi benchmarkami. Brak celu stałego QPS; tempo wysyłania jest raportowane dla każdego testu.
+* NFR-005: PDF-y są dostępne przez 24 godziny po zakończeniu przebiegu. Opublikowane raporty, konfiguracja i surowe pomiary pozostają dostępne długoterminowo po wygaśnięciu PDF-ów.
+* NFR-006: Każdy przebieg ujawnia liczby oczekiwanych, przyjętych, udanych i nieudanych zadań oraz liczbę wznowień każdego zadania. Metryki infrastruktury są zbierane ręcznie.
+* NFR-007: Opublikowana metoda, środowisko, dane, konfiguracja i indywidualne pomiary pozwalają autorowi powtórzyć oba profile przy jednej i trzech instancjach. Samodzielne wdrożenie przez osobę trzecią nie jest bramką odbioru.
+* NFR-008: Testy są planowane względem dostępnych współdzielonych kredytów. Około EUR 100 miesięcznie to szacowana dostępność, nie limit projektu. Przed testem autor sprawdza pozostałe środki i równoległe zużycie innych zasobów, a raport kosztu uwzględnia zużycie pokryte kredytami; przy niedoborze autor zwalnia środki albo czeka na odnowienie.
+
+### Metoda benchmarku
 
 Narzędzie testowe wysyła niemal jednocześnie osobne żądanie API dla każdego PDF-a; generator nie przyjmuje jednej zbiorczej komendy tworzącej serię. Autor najpierw mierzy bazową wydajność jednej instancji, a następnie porównuje czas i koszt ukończenia tej samej serii ok. 15 tys. PDF-ów przy jednej i trzech instancjach. Każdą konfigurację powtarza kilka razy i publikuje wyniki poszczególnych prób oraz średnią. Pomiary prowadzi osobno dla krótkiej faktury jednostronicowej i dłuższej faktury wielostronicowej z neutralnymi danymi syntetycznymi.
+
+Finalne porównanie obejmuje po trzy kwalifikujące się, kompletne przebiegi bez incydentów dla każdego z dwóch profili i każdej zadeklarowanej liczby instancji: jednej i trzech.
 
 Czas udanego przebiegu zaczyna się przy wysłaniu pierwszego żądania API z narzędzia testowego i kończy, gdy gotowy jest ostatni PDF z serii. Obejmuje zatem również przyjmowanie zadań przez API; przebieg z brakującym PDF-em nie ma czasu do ukończenia kompletu i jest raportowany osobno.
 
@@ -152,50 +155,62 @@ Przykładowa seria 10 tys. PDF-ów nie jest progiem sukcesu. Wynik na godzinę p
 
 Nieobsługiwany input jest raportowany jako błąd zadania, nie jako pomiar czasu poprawnego renderowania. Awaria instancji i ewentualna niedostępność regionu są opisywane jako incydenty wpływające na odporność lub dostępność, nie jako typowa wydajność renderowania; case study nie wywodzi z testów jednej instancji ani jednego regionu obietnicy odporności regionalnej.
 
-## Functional Requirements
+## Business Logic
 
-### Test autora
+Każde przyjęte zadanie kończy się jednym PDF-em albo jawnym błędem, z odzyskiwaniem po przerwaniu i maksymalnie trzema rozpoczętymi próbami, których nie zużywa sam przestój.
 
-- FR-001: Autor może wskazać jeden z dwóch gotowych wariantów faktury syntetycznej bez edycji danych. Priority: must-have
-- FR-002: Autor może uruchomić narzędzie testowe wysyłające dowolną dodatnią liczbę osobnych żądań API niemal jednocześnie, po jednym PDF-ie na żądanie, i szybko otrzymać potwierdzenie przyjęcia każdego zadania. Priority: must-have
-- FR-003: Autor może odpytać API o stan zadania i liczbę jego wznowień po identyfikatorze oraz powiązać wynik i czas generowania faktury z przebiegiem testu, jego czasem trwania i liczbą sukcesów oraz błędów. Priority: must-have
-- FR-004: Autor może otrzymać końcowy wynik zadania po wznowieniu pracy usługi mimo wcześniejszej awarii instancji albo jawny błąd po wyczerpaniu limitu prób lub gdy PDF nie może powstać. Priority: must-have
-- FR-005: Autor może pobrać wygenerowane PDF-y do sprawdzenia przez jeden dzień po zakończeniu testu. Priority: must-have
+Wejściem są ustalony wariant syntetycznej faktury i osobne zlecenie jej wygenerowania. Liczba faktur jest wybierana przez autora w narzędziu testowym, które wysyła osobne zlecenia. Przyjęcie zlecenia daje identyfikator, ale nie oznacza sukcesu; autor odczytuje po nim stan oraz PDF albo jawny błąd. Domyślny limit wynosi trzy rozpoczęte próby, a liczba wznowień jest raportowana oddzielnie.
 
-### Publikacja wyników
+Udany przebieg zawiera dokładnie jeden PDF na fakturę. Do średniej typowej wydajności kwalifikują się tylko kompletne przebiegi na obsługiwanych danych bez incydentów; błędy, braki i odzyskiwanie po przerwaniu są ujawniane osobno, również wtedy, gdy odzyskany przebieg ostatecznie dostarczył komplet PDF-ów.
 
-- FR-006: Autor może ręcznie zestawić pomiary, błędy, konfigurację i koszty w raport do publikacji. Priority: must-have
-- FR-007: Czytelnik może zapoznać się z publicznym case study, wynikami pomiarów oraz repozytorium z nowym kodem, skryptami i instrukcją. Priority: must-have
+## Access Control
+
+Case study jest publicznie dostępne bez logowania i bez podziału na role. Tylko autor może wywoływać API wdrożonego online generatora, uruchamiać testy i publikować metodę, konfigurację oraz wyniki dużego benchmarku. Generowanie, odczyt statusu i pobranie PDF-a wymagają tokenu autora; brak tokenu lub błędny token powoduje odmowę dostępu.
+
+Publiczne uruchamianie generatora przez odwiedzających i panel przeglądarkowy nie należą do MVP. Powrót do panelu i małego demo jest możliwy po pierwszej publikacji, jeśli pojawi się zainteresowanie. Kod nowego rozwiązania i skrypty wdrożeniowe są publicznie dostępne do wglądu w repozytorium.
 
 ## Non-Goals
 
-* Publiczne demo uruchamiane przez odwiedzających nie należy do MVP; decyzja o jego dodaniu może zostać podjęta po zapytaniach o wdrożenie podobnego rozwiązania.
-* Weryfikacja, że obca osoba samodzielnie wdroży rozwiązanie z repozytorium, nie należy do MVP; do pierwszej publikacji wystarczy instrukcja i odtwarzalne wdrożenie wykonane przez autora.
-* Bezterminowe ponawianie dokumentów, których nie da się wygenerować, nie należy do MVP; takie błędy są jawnie raportowane jako wynik testu stabilności.
-* Panel przeglądarkowy i dashboard z wykresami na żywo nie należą do MVP; autor uruchamia testy przez API i ręcznie zestawia wyniki.
-* Anulowanie rozpoczętego testu nie należy do MVP; może zostać rozważone po pierwszej wersji.
+* Publiczne API lub demo dla odwiedzających, panel przeglądarkowy, wykresy na żywo i anulowanie testów. MVP służy testom autora i publicznej publikacji dowodów.
+* Logowanie i role dla czytelników case study. Publikacja jest dostępna bez logowania.
+* Automatyczny panel publikowania wyników i niezależna weryfikacja wdrożenia przez osobę trzecią. Autor zbiera i publikuje wyniki ręcznie.
+* Gwarancja odporności regionalnej, pomiar faktycznej pracy każdej instancji i czasu oczekiwania każdego zadania. Benchmark dotyczy skończonej serii i zadeklarowanej liczby instancji.
+* Kontrola wizualna wszystkich PDF-ów. Oba profile są sprawdzane wybiórczo, a próbka i ograniczenia kontroli są ujawniane.
+* Implementacja i benchmark porównawczy wariantu synchronicznego. Wcześniejsze doświadczenie pozostaje wyłącznie kontekstem historycznym.
+* Produkt SaaS i nieograniczone ponawianie nierenderowalnych zadań. Zakres obejmuje case study i domyślny limit trzech rozpoczętych prób.
 
-## Timeline Acknowledgment
+## Open Questions
+
+1. Jaki termin ukończenia około 15 tys. PDF-ów i wynikający z niego cel pojemności przyjąć? Właściciel: autor. Termin decyzji: po baseline, przed oceną finalnych benchmarków. Celowo odroczone, nie brak zakresu.
+2. Jaki liczbowy próg i warunki pomiaru przyjąć dla czasu potwierdzenia przyjęcia pojedynczego zadania? Właściciel: autor. Termin decyzji: po baseline, przed finalnymi benchmarkami. Celowo odroczone.
+3. Jaki liczbowy próg i metodę oceny stabilności czasu renderowania przyjąć dla obu profili? Właściciel: autor. Termin decyzji: po baseline, przed finalnymi benchmarkami. Celowo odroczone.
+
+## Quality cross-check
+
+* Access Control jest ustalone: publiczna publikacja i dostęp autora z tokenem do generowania, statusu i PDF-ów.
+* Business Logic zaczyna się zatwierdzoną jednozdaniową regułą przebiegu zadania.
+* Artefakt i checkpoint są kompletne; 11 FR i scenariusz US-01 są zapisane.
+* Nakład pięciu tygodni pracy po godzinach został zaakceptowany 2026-09-24 i nie był ponownie negocjowany.
+* Non-Goals zawierają wyłączenia funkcjonalne i ograniczenia jakościowe.
+* Preserved behavior nie dotyczy projektu greenfield.
+* Autor zatwierdził finalizację 2026-10-02. Nie pozostały blokujące braki discovery; trzy progi wymagają baseline i mają jawnego właściciela oraz termin decyzji przed finalnymi benchmarkami.
+* Pełną rundę kontrargumentów dla istniejących FR pominięto na życzenie autora. Akceptacja nie oznacza przeprowadzenia tej rundy ani ukończenia benchmarków, weryfikacji kredytów lub przeglądu materiałów do publikacji.
+
+## Timeline acknowledgment
 
 Acknowledged on 2026-09-24: five-week MVP requires sustained dedication; user accepted.
 
+Pięć tygodni pracy po godzinach, bez twardego terminu kalendarzowego. Benchmark i publikacja mogą być kontynuowane po zwolnieniu środków lub kolejnym odnowieniu kredytów, jeżeli środki nie wystarczą.
+
+## Forward: tech-stack
+
+Preferencje wdrożenia i kandydaci technologiczni pozostają w [źródłowym PRD](../../docs/prds/invoice-to-pdf-case-study.md). Nie są decyzjami nowego PRD produktowego. Nie należy uznawać kandydatów za zatwierdzone wybory ani zmieniać dostawcy bez zgody autora.
+
 ## Forward: technical-roadmap
 
-W MVP zadania przerwane awarią instancji pozostają oczekujące, dopóki usługa nie wróci, a następnie są ponownie podejmowane do zdefiniowanego limitu faktycznie rozpoczętych prób przetworzenia. Przestój nie zużywa tego limitu. Po jego wyczerpaniu lub przy niemożliwym do wygenerowania PDF-ie zadanie kończy się raportowanym błędem. Wartość limitu, wybór rozwiązania kolejkowego i sposób odzyskiwania zadań pozostają otwarte.
-
-Stan przyjętych zadań i ich wyniki są przechowywane we wspólnym trwałym rejestrze dostępnym dla instancji procesora. Wybór technologii rejestru pozostaje na później; rejestr służy do odczytu statusu po identyfikatorze, nie oznacza automatycznego ponawiania błędów.
-
-Powiadomienia od instancji przetwarzających zadania mogłyby w przyszłości potwierdzać ich aktywność, ale nie są wymagane w MVP. MVP ma zawierać powtarzalny sposób utworzenia środowiska i wdrożenia aplikacji przez autora od początku do działającej wersji online, aby pokazać możliwość dostarczenia rozwiązania pod klucz. Terraform jest kandydatem do realizacji tej części. Nowy kod i skrypty będą opublikowane w repozytorium wraz z instrukcją; samodzielne wdrożenie przez czytelnika nie jest warunkiem MVP.
-
-Azure Blob Storage jest kandydatem do czasowego przechowywania wynikowych PDF-ów. Koszt wymaga sprawdzenia po poznaniu rozmiaru dokumentów, liczby testów i liczby pobrań.
-
-## Seed Idea
-
-Buduje case study: Generowanie faktur do PDFa.
-Chodzi w tym o to aby pokazac wydajnosc rozwiazania w stylu potrafie wygenerowac 16k faktur w godzine lub wiecej.
-
-Budowalem cos takiego w jednym z projektow u klienta gdzie synchronicznie te pdfy byly generowane. Tutaj mozesz zapoznac sie z kodem C:\Projekty\Edenred\Edenred\AIO-Backend\src\AllInOne.Startup.PdfService.
-
-W rozwiazaniu uzyto pupeteer do generowania PDF. Chcielismy to moc skalowac. Jako ze to uzywa chromium do generowania pdf to trzeba bylo moc skalowac zarowno cienka aplikacje i przegladarke. Gdzie ta aplikacja z przegladarka zyla w swoim kontenerze docker. 1 aplikacja miala na wylacznosc swoja instancje przegladarki. Dzieki temu moglisby skalowac w calosc w nieskonczosc. Robilismy to dlatego tak bo samej przegladarki nie moglismy latwo wyskalowac poniewaz pupeteer uzywa websocekt do komunikacji z chromium i potem tego polaczenia nie da sie wykorzystac przez inny proces bo identyfikator polaczenie nie jest znany aby go reuzyc latwo. To chyba typowy problem dla pupeteer. Wiecej mozna przeczytac tutaj https://www.browserless.io/blog/horizontally-scaling-chrome. Nasze rozwiazanie hostowalismy w Azure na App Service planie (Premium P1). Chcielismy na azure function ale idwydiwalne skalowanie chroma bylo problemem. Wiec trzeba bylo znalexc dorazne rozwiazanie skoro ciezko miec 5 roznych klientow aby korzystaly z puli 2-3 przegladarek. To stworzylem cienkiego brokera zwiazanego z konkretna przegladarka i zamknalem calosc w obrazie dockerowym. Wiec jak wlasciwa aplikacja chciala wygenerowac pdf to wysylala sync request do tego cienkiego brokera ktory realizowal generacje pdf na bazie dostraczonego wczesniej htmla. I to na dalo mocny boost ze 16k faktur w godzine na P1 system dal rade to udzwignac a moze iby dal rade wiecej. I cos takiego chcialbym teraz zrobic jako wlasny case study w celu budowania swojej marki osbositej.
-
-Zaczynam z zerem plus referencja do kodu ktory pisalem. Chcialbym zaplanowac sensowny case study. Najpierw chcialbym zainicjalizowac projekt, kontekst, krok po kroku. Prowadz mnei a ja bede wybieral/mowil co robimy.
+* Wybór wdrożenia, współdzielonego stanu, dostarczania zadań i przechowywania PDF-ów ma spełniać reguły odzyskiwania, kosztu i retencji. Decyzje przed implementacją.
+* Weryfikacja tokenu, ochrona danych podczas przesyłania i realizacja 24-godzinnego dostępu do PDF-ów są przedmiotem planowania technicznego, nie brakami reguł produktu.
+* Przed płatnym wdrożeniem należy zweryfikować zgłoszoną ofertę kredytową, jej wysokość, zakres pokrywanych opłat i zatrzymanie zużycia przy wyczerpaniu. Źródło podaje około EUR 130 miesięcznie we współdzielonych kredytach; dokładny wariant i zakres pozostają niezweryfikowane.
+* Powrót do działającego wdrożenia nie może utracić przyjętych zadań. Konkretna procedura zostanie opracowana w planie implementacji.
+* Nie ustalono wymogu powiadomień ani progów alarmowania. Błędy mają być widoczne w statusach i raportach; metryki są sprawdzane ręcznie.
+* Nie zidentyfikowano dodatkowych obowiązków prawnych poza wskazaną granicą danych syntetycznych, oryginalnego kodu i niepublikowania sekretów. Publiczne materiały wymagają przeglądu przed wydaniem; nie jest deklarowana certyfikacja zgodności.

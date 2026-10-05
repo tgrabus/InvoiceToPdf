@@ -1,0 +1,23 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.0">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AspireUseCliBundle>false</AspireUseCliBundle>
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>7e1d6f42-708d-498f-845a-20a982e1e191</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Azure.Storage" Version="13.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InvoiceToPdf.Api\InvoiceToPdf.Api.csproj" />
+    <ProjectReference Include="..\InvoiceToPdf.Dispatcher\InvoiceToPdf.Dispatcher.csproj" />
+    <ProjectReference Include="..\InvoiceToPdf.Worker\InvoiceToPdf.Worker.csproj" />
+  </ItemGroup>
+
+</Project>

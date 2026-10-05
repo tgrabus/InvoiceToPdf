@@ -1,0 +1,17 @@
+**/bin
+**/obj
+.git
+.vs
+.vscode
+.azure
+.aspire
+.copilot-tracking
+context
+docs
+TestResults
+artifacts
+aspire-output
+**/*.user
+**/*.suo
+**/.env
+**/.env.*
