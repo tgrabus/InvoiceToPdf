@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faktura VAT FV/2026/104</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2937;
+      background: #f3f4f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+    }
+
+    .invoice {
+      width: min(100%, 210mm);
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      background: #fff;
+      box-shadow: 0 8px 32px rgb(15 23 42 / 12%);
+    }
+
+    .sample-notice {
+      margin: 0 0 24px;
+      padding: 10px 12px;
+      border: 1px solid #f5d58b;
+      border-radius: 4px;
+      background: #fff8e6;
+      color: #704d00;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .topline,
+    .invoice-meta,
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .topline {
+      align-items: flex-start;
+      padding-bottom: 24px;
+      border-bottom: 3px solid #2563eb;
+    }
+
+    .brand {
+      margin: 0;
+      color: #1d4ed8;
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    .document-title {
+      margin: 0;
+      font-size: 26px;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .invoice-number {
+      margin: 6px 0 0;
+      color: #64748b;
+      text-align: right;
+    }
+
+    .invoice-meta {
+      margin: 24px 0;
+    }
+
+    .party {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .party h2,
+    .dates h2 {
+      margin: 0 0 10px;
+      color: #64748b;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .party p,
+    .dates p {
+      margin: 4px 0;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .party strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .dates {
+      min-width: 185px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead {
+      background: #eff6ff;
+    }
+
+    th,
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    th {
+      color: #334155;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .numeric {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .summary {
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .totals {
+      width: min(100%, 290px);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 7px 0;
+      font-size: 13px;
+    }
+
+    .total-row.grand-total {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 2px solid #1e3a8a;
+      color: #1e3a8a;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .payment {
+      margin-top: 34px;
+      padding: 16px;
+      border-radius: 4px;
+      background: #f8fafc;
+    }
+
+    .payment h2,
+    .notes h2 {
+      margin: 0 0 9px;
+      font-size: 13px;
+    }
+
+    .payment p,
+    .notes p {
+      margin: 4px 0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .notes {
+      margin-top: 20px;
+    }
+
+    .signatures {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      margin-top: 48px;
+    }
+
+    .signature {
+      width: 42%;
+      padding-top: 8px;
+      border-top: 1px solid #94a3b8;
+      color: #64748b;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media print {
+      :root {
+        background: #fff;
+      }
+
+      body {
+        padding: 0;
+      }
+
+      .invoice {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .sample-notice,
+      thead,
+      .payment {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 18mm;
+    }
+  </style>
+</head>
+<body>
+  <main class="invoice">
+    <p class="sample-notice">Wzór — wszystkie dane są przykładowe</p>
+
+    <header class="topline">
+      <div>
+        <p class="brand">Northstar Studio</p>
+        <p>Projektowanie i usługi cyfrowe</p>
+      </div>
+      <div>
+        <h1 class="document-title">Faktura VAT</h1>
+        <p class="invoice-number">Nr FV/2026/104</p>
+      </div>
+    </header>
+
+    <section class="invoice-meta" aria-label="Strony i daty faktury">
+      <div class="party">
+        <h2>Sprzedawca</h2>
+        <p><strong>Northstar Studio sp. z o.o.</strong></p>
+        <p>ul. Przykładowa 12, 00-001 Warszawa</p>
+        <p>NIP: 000-000-00-00</p>
+        <p>kontakt@example.test</p>
+      </div>
+      <div class="party">
+        <h2>Nabywca</h2>
+        <p><strong>Example Works sp. z o.o.</strong></p>
+        <p>ul. Testowa 8, 30-001 Kraków</p>
+        <p>NIP: 111-111-11-11</p>
+      </div>
+      <div class="dates">
+        <h2>Daty</h2>
+        <p><strong>Wystawienia:</strong> 14.10.2026</p>
+        <p><strong>Sprzedaży:</strong> 14.10.2026</p>
+        <p><strong>Termin płatności:</strong> 28.10.2026</p>
+      </div>
+    </section>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Opis</th>
+          <th class="numeric" scope="col">Ilość</th>
+          <th class="numeric" scope="col">Cena netto</th>
+          <th class="numeric" scope="col">VAT</th>
+          <th class="numeric" scope="col">Wartość netto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Projektowanie strony internetowej</td>
+          <td class="numeric">8 godz.</td>
+          <td class="numeric">250,00 zł</td>
+          <td class="numeric">23%</td>
+          <td class="numeric">2 000,00 zł</td>
+        </tr>
+        <tr>
+          <td>Przygotowanie materiałów graficznych</td>
+          <td class="numeric">5 godz.</td>
+          <td class="numeric">160,00 zł</td>
+          <td class="numeric">23%</td>
+          <td class="numeric">800,00 zł</td>
+        </tr>
+        <tr>
+          <td>Konfiguracja i uruchomienie serwisu</td>
+          <td class="numeric">1 usł.</td>
+          <td class="numeric">120,00 zł</td>
+          <td class="numeric">23%</td>
+          <td class="numeric">120,00 zł</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <section class="summary" aria-label="Podsumowanie">
+      <div class="totals">
+        <div class="total-row">
+          <span>Razem netto</span>
+          <span>2 920,00 zł</span>
+        </div>
+        <div class="total-row">
+          <span>VAT 23%</span>
+          <span>671,60 zł</span>
+        </div>
+        <div class="total-row grand-total">
+          <span>Do zapłaty</span>
+          <span>3 591,60 zł</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="payment">
+      <h2>Płatność</h2>
+      <p><strong>Metoda:</strong> przelew bankowy</p>
+      <p><strong>Rachunek:</strong> 00 0000 0000 0000 0000 0000 0000</p>
+      <p><strong>Tytuł przelewu:</strong> FV/2026/104</p>
+    </section>
+
+    <section class="notes">
+      <h2>Uwagi</h2>
+      <p>Dziękujemy za współpracę. Dokument zawiera wyłącznie przykładowe dane.</p>
+    </section>
+
+    <footer class="signatures">
+      <p class="signature">Osoba upoważniona do wystawienia faktury</p>
+      <p class="signature">Osoba upoważniona do odbioru faktury</p>
+    </footer>
+  </main>
+</body>
+</html>

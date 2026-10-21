@@ -1,0 +1,27 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/HtmlToPdf.Api/HtmlToPdf.Api.csproj" />
+    <Project Path="src/HtmlToPdf.AppHost/HtmlToPdf.AppHost.csproj" />
+    <Project Path="src/HtmlToPdf.Application/HtmlToPdf.Application.csproj" />
+    <Project Path="src/HtmlToPdf.Domain/HtmlToPdf.Domain.csproj" />
+    <Project Path="src/HtmlToPdf.Infrastructure/HtmlToPdf.Infrastructure.csproj" />
+    <Project Path="src/HtmlToPdf.ServiceDefaults/HtmlToPdf.ServiceDefaults.csproj" />
+    <Project Path="src/HtmlToPdf.TestRunner/HtmlToPdf.TestRunner.csproj" />
+    <Project Path="src/HtmlToPdf.Worker/HtmlToPdf.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HtmlToPdf.Api.Tests/HtmlToPdf.Api.Tests.csproj" />
+    <Project Path="tests/HtmlToPdf.Application.Tests/HtmlToPdf.Application.Tests.csproj" />
+    <Project Path="tests/HtmlToPdf.Architecture.Tests/HtmlToPdf.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>
