@@ -1,8 +1,5 @@
-using Azure.Data.Tables;
-using Azure.Storage.Blobs;
 using HtmlToPdf.Application.Common.Messaging;
 using HtmlToPdf.Application.Features;
-using HtmlToPdf.Infrastructure.Configuration;
 using HtmlToPdf.Infrastructure.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,13 +10,19 @@ namespace HtmlToPdf.Infrastructure;
 public static class DependencyInjection
 {
     public const string AzureBlobHtmlStoreContainerName = "inputs";
+    public const string AzureQueueTaskQueueName = "pdf-tasks";
     public const string AzureTableTaskTableName = "tasks";
 
     public static IHostApplicationBuilder AddInfrastructure(
         this IHostApplicationBuilder builder,
         IConfiguration configuration)
     {
+        builder.AddAzureQueue(
+            AzureQueueTaskQueueName,
+            settings => settings.QueueName = AzureQueueTaskQueueName);
+
         builder.AddAzureTableServiceClient(AzureTableTaskTableName);
+
         builder.AddKeyedAzureBlobContainerClient(
             AzureBlobHtmlStoreContainerName,
             settings => settings.BlobContainerName = AzureBlobHtmlStoreContainerName);

@@ -14,6 +14,7 @@ public sealed class SubmitTaskUseCase : ICommandHandler<SubmitTask, SubmitTaskRe
 
     private readonly IHtmlStore _htmlStore;
     private readonly ITaskStore _taskStore;
+    private readonly ITaskQueue _taskQueue;
     private readonly TimeProvider _timeProvider;
 
     public SubmitTaskUseCase(
@@ -24,6 +25,7 @@ public sealed class SubmitTaskUseCase : ICommandHandler<SubmitTask, SubmitTaskRe
     {
         _htmlStore = htmlStore;
         _taskStore = taskStore;
+        _taskQueue = taskQueue;
         _timeProvider = timeProvider;
     }
 
@@ -70,6 +72,17 @@ public sealed class SubmitTaskUseCase : ICommandHandler<SubmitTask, SubmitTaskRe
             return Error.Unavailable(
                 "submission_storage_unavailable",
                 "The pending task could not be retained.");
+        }
+
+        try
+        {
+            await _taskQueue.EnqueueAsync(task, cancellationToken);
+        }
+        catch (TaskQueueException)
+        {
+            return Error.Unavailable(
+                "processing_handover_failed",
+                "The task could not be handed over for processing.");
         }
 
         return new SubmitTaskResponse(taskId.Value, task.Status);

@@ -135,7 +135,7 @@ public sealed partial class SubmitTaskAcceptanceTests
     }
 
     [Fact]
-    public async Task GivenQueueStorageFails_WhenDocumentIsSubmitted_ThenReturnsPendingTask()
+    public async Task GivenQueueHandoverFails_WhenDocumentIsSubmitted_ThenIsNotAccepted()
     {
         // Arrange
         var documentBytes = SubmitTaskTestData.TypicalInvoiceDocument();
@@ -151,11 +151,9 @@ public sealed partial class SubmitTaskAcceptanceTests
             CancellationToken.None);
 
         // Assert
-        Assert.True(result.IsSuccess);
-        Assert.Equal("Pending", result.Value.Status);
+        Assert.True(result.IsFailure);
+        Assert.Equal("processing_handover_failed", result.Error.Code);
     }
-
-    
 
     private static SubmitTaskUseCase CreateUseCase(
         IHtmlStore htmlStore,

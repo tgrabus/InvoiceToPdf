@@ -9,6 +9,7 @@ public sealed class UnavailableTaskQueue : ITaskQueue
 
     public Task EnqueueAsync(HtmlToPdfTask task, CancellationToken cancellationToken)
     {
-        return Task.FromException(new InvalidOperationException("The queue is unavailable."));
+        EnqueueCount++;
+        return Task.FromException(new TaskQueueException("The queue is unavailable."));
     }
 }

@@ -6,7 +6,7 @@ var storage = builder.AddAzureStorage("storage")
 storage.AddBlobContainer("pdfs");
 var inputs = storage.AddBlobContainer("inputs");
 
-var queue = storage.AddQueue("pending-tasks");
+var queue = storage.AddQueue("pdf-tasks");
 var tasks = storage.AddTables("tasks");
 
 var api = builder.AddProject<Projects.HtmlToPdf_Api>("api")

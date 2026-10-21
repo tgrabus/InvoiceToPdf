@@ -1,5 +1,6 @@
 using Azure.Data.Tables;
 using Azure.Storage.Blobs;
+using Azure.Storage.Queues;
 using HtmlToPdf.Infrastructure;
 using Testcontainers.Azurite;
 
@@ -18,8 +19,17 @@ public sealed class AzuriteFixture : IAsyncLifetime
     {
         await _container.StartAsync();
 
-        await new BlobServiceClient(ConnectionString).CreateBlobContainerAsync(DependencyInjection.AzureBlobHtmlStoreContainerName);
-        await new TableServiceClient(ConnectionString).CreateTableIfNotExistsAsync(DependencyInjection.AzureTableTaskTableName);
+        await new BlobServiceClient(ConnectionString)
+            .GetBlobContainerClient(DependencyInjection.AzureBlobHtmlStoreContainerName)
+            .CreateIfNotExistsAsync();
+
+        await new QueueServiceClient(ConnectionString)
+            .GetQueueClient(DependencyInjection.AzureQueueTaskQueueName)
+            .CreateIfNotExistsAsync();
+
+        await new TableServiceClient(ConnectionString)
+            .GetTableClient(DependencyInjection.AzureTableTaskTableName)
+            .CreateIfNotExistsAsync();
     }
 
     public ValueTask DisposeAsync() => _container.DisposeAsync();
