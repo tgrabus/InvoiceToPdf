@@ -10,7 +10,7 @@ Load these on demand; do not read them all upfront.
 - `context/shape-notes.md` - shaping notes and early design decisions.
 - `context/tech-stack.md` - chosen technologies and versions.
 - `context/testing-strategy.md` - test layers, hosting and conventions; read before writing tests.
-- `context/backlog/roadmap.md` - roadmap and story ordering.
+- `context/roadmap.md` - roadmap and story ordering.
 - `context/adr/` - architecture decision records
 - `docs/architecture.md` - current architecture overview.
 

@@ -2,7 +2,7 @@
 title: S01 - Accept task submissions
 identifier: S01
 description: Vertical slice for durable acceptance of HTML-to-PDF task submissions.
-status: In progress
+status: Done
 type: feature
 priority: P1
 depends_on:
