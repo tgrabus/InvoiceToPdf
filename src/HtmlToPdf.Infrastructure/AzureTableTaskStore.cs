@@ -5,12 +5,19 @@ using HtmlToPdf.Domain;
 
 namespace HtmlToPdf.Infrastructure;
 
-public sealed class AzureTableTaskStore(TableServiceClient tableServiceClient) : ITaskStore
+public sealed class AzureTableTaskStore : ITaskStore
 {
     private const string TableName = "tasks";
     private const string RowKey = "task";
 
-    private readonly TableClient _table = tableServiceClient.GetTableClient(TableName);
+    private readonly TableClient _table = default!;
+
+
+    public AzureTableTaskStore(TableServiceClient tableServiceClient)
+    {
+        _table = tableServiceClient.GetTableClient(TableName);
+        _table.CreateIfNotExists();
+    }
 
     public async Task<HtmlToPdfTask?> FindTaskAsync(
         TaskId taskId,
