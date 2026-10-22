@@ -61,7 +61,7 @@ public sealed class SubmitTaskUseCase : ICommandHandler<SubmitTask, SubmitTaskRe
                 "The submitted HTML document could not be retained.");
         }
 
-        var task = new HtmlToPdfTask(taskId, _timeProvider.GetUtcNow());
+        var task = HtmlToPdfTask.CreatePending(taskId, _timeProvider.GetUtcNow());
 
         try
         {

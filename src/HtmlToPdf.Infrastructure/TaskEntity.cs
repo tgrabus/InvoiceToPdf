@@ -26,6 +26,6 @@ public sealed class TaskEntity : ITableEntity
 
     public static HtmlToPdfTask ToDomain(TaskEntity entity)
     {
-        return new HtmlToPdfTask(new TaskId(Guid.Parse(entity.PartitionKey)), entity.AcceptedAt);
+        return new HtmlToPdfTask(new TaskId(Guid.Parse(entity.PartitionKey)), entity.AcceptedAt, entity.Status);
     }
 }

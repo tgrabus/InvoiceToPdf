@@ -3,6 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Ardalis.SmartEnum" Version="8.2.0" />
     <PackageVersion Include="Aspire.Azure.Data.Tables" Version="13.6.1" />
     <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="13.6.1" />
     <PackageVersion Include="Aspire.Azure.Storage.Queues" Version="13.6.1" />

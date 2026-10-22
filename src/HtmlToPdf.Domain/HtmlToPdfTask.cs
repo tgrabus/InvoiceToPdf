@@ -2,17 +2,22 @@
 
 public sealed class HtmlToPdfTask
 {
-    public TaskId TaskId { get; }
+    public TaskId TaskId { get; private set; }
 
-    public string Status { get; }
+    public string Status { get; private set; }
 
-    public DateTimeOffset AcceptedAt { get; }
+    public DateTimeOffset AcceptedAt { get; private set;}
 
-    public HtmlToPdfTask(TaskId taskId, DateTimeOffset acceptedAt)
+    public HtmlToPdfTask(TaskId taskId, DateTimeOffset acceptedAt, string status)
     {
         TaskId = taskId;
-        Status = "Pending";
+        Status = status;
         AcceptedAt = acceptedAt;
+    }
+
+    public static HtmlToPdfTask CreatePending(TaskId taskId, DateTimeOffset acceptedAt)
+    {
+        return new HtmlToPdfTask(taskId, acceptedAt, "Pending");
     }
 }
 
