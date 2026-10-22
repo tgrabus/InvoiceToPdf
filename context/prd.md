@@ -77,7 +77,6 @@ The case study combines educational material with a technical portfolio and an i
 | FR-003 | The API shall not report acceptance when the task cannot be durably recorded or handed over for processing.                                             | G-01 | Must     |
 | FR-004 | The API shall report acceptance as receipt of the task, not as readiness of a PDF.                                                                       | G-01 | Must     |
 | FR-005 | The API shall report the current state of a task by its ID, distinguishing pending, processing, succeeded, and failed, and shall expose no PDF for unfinished tasks. | G-01 | Must     |
-| FR-006 | The system shall keep task state readable regardless of which instance serves the request and after a single instance restarts.                          | G-01 | Must     |
 | FR-007 | The system shall process each accepted task into a PDF and report success only after that task's PDF is stored.                                          | G-01 | Must     |
 | FR-008 | The API shall let the author download the PDF belonging to a succeeded task by its identifier.                                                           | G-03 | Must     |
 | FR-009 | While the service is unavailable, a task interrupted by an instance failure shall wait, and once the service returns the system shall retry it until 3 processing attempts are used. | G-01 | Must     |
@@ -107,7 +106,7 @@ The case study combines educational material with a technical portfolio and an i
 | AC-01 | FR-001, FR-004    | When valid HTML is submitted, the response carries a unique task ID and indicates acceptance only.                                              |
 | AC-02 | FR-002            | If the HTML is empty or exceeds 1 MB, then the request is rejected and no task exists.                                                          |
 | AC-03 | FR-003            | If storing or handing over the task fails, then no task ID is returned and the request is not reported as accepted.                             |
-| AC-04 | FR-005, FR-006    | When a task is looked up by ID, the response shows that task's current state, and the same state is returned after an instance restart.         |
+| AC-04 | FR-005            | When a task is looked up by ID, the response shows that task's current state and exposes no PDF for unfinished work.                            |
 | AC-05 | FR-007, FR-008    | When processing completes, the task reports succeeded only if its PDF exists, and downloading it returns exactly that task's PDF.               |
 | AC-06 | FR-009, FR-010    | If an instance fails mid-task, then the task is retried after recovery; if 3 attempts are used, then the task ends with an explicit error.      |
 | AC-07 | NFR-001           | When a request has a missing or invalid token, it is rejected and no data is read or changed.                                                   |
