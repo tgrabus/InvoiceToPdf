@@ -130,18 +130,7 @@ Protocol and test-design details stay outside Gherkin.
 
 ## Implementation plan
 
-Execute in order, one slice per step; no re-planning. Use RED -> GREEN ->
-REFACTOR within each step. Steps 1-4 cover all four G1 examples; Steps 5-7
-cover all three G2 examples. Step 8 verifies the already-agreed error contracts,
-not additional Gherkin scenarios.
-
-Use the existing test projects and Azurite via Testcontainers, not new
-`UnitTest`/`IntegrationTest` projects or PostgreSQL. Keep one Pending API walking
-skeleton; later API cases are focused contract checks. Reuse
-[ApiFactory](../../../tests/HtmlToPdf.Api.Tests/Common/ApiFactory.cs) and
-[InMemoryTaskStore](../../../tests/HtmlToPdf.Application.Tests/Fakes/InMemoryTaskStore.cs).
-Each case owns its records and cleanup; destructive storage probes use an
-isolated fixture. Preserve S14 authentication setup.
+Execute in order, one slice per step; no re-planning.
 
 ### Step 1 - Pending walking skeleton (API)
 
