@@ -1,8 +1,6 @@
----
-description: "Repository-wide engineering interaction and development rules for coding agents."
----
+This is HTML to PDF conversion solution written in .NET.
 
-# Context files
+## Context files
 
 Load these on demand; do not read them all upfront.
 
@@ -14,11 +12,12 @@ Load these on demand; do not read them all upfront.
 - `context/adr/` - architecture decision records
 - `docs/architecture.md` - current architecture overview.
 
-## Architecture and Conventions
-
-- Use Clean Architecture-lite with vertical slices in Application and Api.
-
 ## Project Structure
 
-- `src/` holds Domain, Application, Infrastructure, Api, Worker, AppHost, and ServiceDefaults.
-- `tests/` holds Application.Tests (fakes in `Fakes/`), Api.Tests, and Architecture.Tests.
+- `src/` holds codebase.
+- `tests/` holds test projects.
+
+## Plan Mode
+
+- Make the plan extremely concise. Sacrifice grammar for the sake of concision.
+- At the end of each plan, give me a list of unresolved questions to answer, if any

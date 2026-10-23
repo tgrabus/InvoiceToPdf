@@ -21,5 +21,5 @@ so that it does not remain pending indefinitely.
 | ID | Rule | Example / Trigger | Expected Result |
 | --- | --- | --- | --- |
 | AC-01 | Accepted work enters processing | Start background processing of an accepted pending single-page task | The task enters processing and that state is observable through status lookup |
-| AC-02 | Processing produces the agreed invoice | Render the accepted fixed synthetic invoice and inspect its stored result | A real readable one-page PDF exists and matches the agreed fixture, not a stubbed document; visual inspection through download belongs to [S13](S13-retrieve-invoice-pdf.md) |
+| AC-02 | Processing produces the agreed invoice | Render the accepted fixed synthetic invoice and inspect its stored result | A real readable one-page PDF exists and matches the agreed fixture, not a stubbed document; visual inspection through download belongs to [S13](../S13/S13-retrieve-invoice-pdf.md) |
 | AC-03 | Success requires an existing task-specific PDF | Complete generation and query the task's status | Succeeded is reported only after its real PDF is stored; the reported result identifies that PDF |

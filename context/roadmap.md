@@ -7,11 +7,11 @@ description: Vertical-slice story index and planning readiness for the HtmlToPdf
 
 | ID | Story | Status | Depends On | PRD Requirements |
 | --- | --- | --- | --- | --- |
-| S01 | [Accept task submissions](stories/S01-accept-invoice.md) | Done | S14 | [FR-001](prd.md#functional-requirements), [FR-002](prd.md#functional-requirements), [FR-003](prd.md#functional-requirements), [FR-004](prd.md#functional-requirements) |
-| S14 | [Authenticate API requests](stories/S14-authenticate-api-requests.md) | Done | None | [NFR-001](prd.md#non-functional-requirements) |
-| S11 | [Retrieve invoice task status](stories/S11-task-status.md) | Ready for Planning | S01, S14 | [FR-005](prd.md#functional-requirements) |
-| S12 | [Process a single-page invoice task](stories/S12-process-single-page-invoice.md) | Ready for Planning | S01, S11 | [FR-007, FR-010](prd.md#functional-requirements), [NFR-008](prd.md#non-functional-requirements) |
-| S13 | [Retrieve a generated invoice PDF](stories/S13-retrieve-invoice-pdf.md) | Ready for Planning | S12, S14 | [FR-008](prd.md#functional-requirements) |
+| S01 | [Accept task submissions](changes/S01/S01-accept-invoice.md) | Done | S14 | [FR-001](prd.md#functional-requirements), [FR-002](prd.md#functional-requirements), [FR-003](prd.md#functional-requirements), [FR-004](prd.md#functional-requirements) |
+| S14 | [Authenticate API requests](changes/S14/S14-authenticate-api-requests.md) | Done | None | [NFR-001](prd.md#non-functional-requirements) |
+| S11 | [Retrieve invoice task status](changes/S11/S11-task-status.md) | Ready for Planning | S01, S14 | [FR-005](prd.md#functional-requirements) |
+| S12 | [Process a single-page invoice task](changes/S12/S12-process-single-page-invoice.md) | Ready for Planning | S01, S11 | [FR-007, FR-010](prd.md#functional-requirements), [NFR-008](prd.md#non-functional-requirements) |
+| S13 | [Retrieve a generated invoice PDF](changes/S13/S13-retrieve-invoice-pdf.md) | Ready for Planning | S12, S14 | [FR-008](prd.md#functional-requirements) |
 | S04 | Recover accepted work after interruption | Placeholder | S12 | [FR-009, FR-010](../prd.md#functional-requirements), [NFR-008](../prd.md#non-functional-requirements) |
 | S06 | Retain each successful PDF for its default availability period | Placeholder | S13 | [FR-014](../prd.md#functional-requirements) |
 
