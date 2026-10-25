@@ -10,7 +10,8 @@ using HtmlToPdf.Infrastructure;
 
 namespace HtmlToPdf.Api.Tests.Features;
 
-public sealed class SubmitTaskTests(ApiFactory factory) : IClassFixture<ApiFactory>
+[Collection(ApiCollection.Name)]
+public sealed class SubmitTaskTests(ApiFactory factory)
 {
     private readonly HttpClient _client = factory.CreateHttpsClient();
     private readonly string _connectionString = factory.StorageConnectionString;
@@ -63,8 +64,7 @@ public sealed class SubmitTaskTests(ApiFactory factory) : IClassFixture<ApiFacto
     public async Task AssertQueuedAsync(string id, CancellationToken ct)
     {
         var queue = new QueueClient(_connectionString, DependencyInjection.AzureQueueTaskQueueName);
-        var message = (await queue.ReceiveMessageAsync(cancellationToken: ct)).Value;
-        Assert.NotNull(message);
-        Assert.Equal(id, message.Body.ToString());
+        var messages = (await queue.PeekMessagesAsync(maxMessages: 32, cancellationToken: ct)).Value;
+        Assert.Contains(messages, m => m.Body.ToString() == id);
     }
 }

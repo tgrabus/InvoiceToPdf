@@ -7,8 +7,9 @@ ms.topic: concept
 
 ## Test Design per Story
 
-- One walking skeleton test (happy path scenario) on API level should exist to verify the feature end-to-end flow early.
-- Add tests at other layers only for behavior the API test does not verify
+- Use API tests for walking-skeleton integration and HTTP-specific behavior.
+- Prefer the lowest layer that can verify the behavior. 
+
 
 ## Layer Mapping
 

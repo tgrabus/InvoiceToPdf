@@ -2,7 +2,7 @@
 title: S11 - Retrieve invoice task status
 identifier: S11
 description: Vertical slice for author-only lookup of recorded invoice task progress.
-status: Ready for Planning
+status: Done
 type: feature
 priority: P1
 depends_on:
@@ -23,7 +23,6 @@ so that I can distinguish pending, processing, succeeded, and failed work.
 | `00000000-0000-0000-0000-000000000001` | Pending | Reports pending |
 | `00000000-0000-0000-0000-000000000002` | Processing | Reports processing |
 | `00000000-0000-0000-0000-000000000003` | Succeeded | Reports succeeded |
-| `00000000-0000-0000-0000-000000000004` | Failed | Reports failed |
 | `00000000-0000-0000-0000-000000000099` | Not recorded | Reports not found |
 
 ## Acceptance Criteria
@@ -67,3 +66,22 @@ Then the lookup reports that the task was not found
 | Requirement | Covered by |
 | --- | --- |
 | FR-005 | AC-01, AC-02 |
+
+## Completion and Verification
+
+Completed on 2026-10-25 within the simplified scope and agreed test boundaries.
+See the [implementation plan and closeout evidence](S11-task-status.plan.md#phase-4-regression-and-closeout).
+
+* AC-01: the API walking skeleton verifies submission and Pending lookup through
+  real persistence, including the exact response shape. Application tests verify
+  Processing, Succeeded, and Failed without HTTP or storage containers.
+* AC-02: application tests verify task_not_found and ErrorKind.NotFound for an
+  unknown valid ID and the all-zero GUID, with a different task already recorded.
+* The solution build and all 36 API, application, and architecture tests passed.
+* Manual inspection confirmed no task-record writes, PDF access, result
+  references, storage locations, download links, or lifecycle transitions in the
+  lookup flow.
+
+Missing-table differentiation, outage and corrupt-state scenarios, and separate
+HTTP failure assertions are not claimed as verified. The remaining limitations
+are recorded in the [closeout limitations](S11-task-status.plan.md#closeout-limitations).

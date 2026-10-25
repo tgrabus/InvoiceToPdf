@@ -1,6 +1,7 @@
 using HtmlToPdf.Api.Common;
 using HtmlToPdf.Application.Common.Messaging;
 using HtmlToPdf.Application.Features;
+using HtmlToPdf.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace HtmlToPdf.Api.Endpoints;
@@ -19,6 +20,28 @@ public sealed class TasksEndpoints() : IEndpoint
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        group.MapGet("/{taskId}", GetTaskStatusAsync)
+            .WithName("GetTaskStatus")
+            .WithSummary("Gets the current recorded status of a task")
+            .Produces<GetTaskStatusResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+    }
+
+    private static async Task<Results<Ok<GetTaskStatusResponse>, ProblemHttpResult>> GetTaskStatusAsync(
+        Guid taskId,
+        IQueryBus queryBus,
+        CancellationToken cancellationToken)
+    {
+        var result = await queryBus.QueryAsync<GetTaskStatus, GetTaskStatusResponse>(
+            new GetTaskStatus(new TaskId(taskId)),
+            cancellationToken);
+
+        return result.Match<Results<Ok<GetTaskStatusResponse>, ProblemHttpResult>>(
+            response => TypedResults.Ok(response),
+            error => error.ToProblem());
     }
 
     private static async Task<Results<Accepted<SubmitTaskResponse>, ProblemHttpResult>> SubmitTaskAsync(

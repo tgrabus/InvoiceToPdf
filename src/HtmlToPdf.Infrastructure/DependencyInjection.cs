@@ -34,6 +34,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<ICommandBus, CommandBus>();
         builder.Services.AddScoped<IQueryBus, QueryBus>();
         builder.Services.AddScoped<ICommandHandler<SubmitTask, SubmitTaskResponse>, SubmitTaskUseCase>();
+        builder.Services.AddScoped<IQueryHandler<GetTaskStatus, GetTaskStatusResponse>, GetTaskStatusUseCase>();
         return builder;
     }
 }

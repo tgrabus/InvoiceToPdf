@@ -1,16 +1,17 @@
 ---
 title: S11 task status plan
 description: Agreed contracts, acceptance coverage, and walking-skeleton-first TDD implementation sequence for S11.
-ms.date: 2026-10-23
+ms.date: 2026-10-25
 ms.topic: concept
 ---
 
 ## Scope
 
 Implement [S11 task status lookup](S11-task-status.md): report a
-task's current recorded state or report not found. Planning agreed; implementation
-not started. G1-G2 and test coverage simplified with user approval on 2026-10-23;
-Implementation sequence added below; no tests or production implementation started.
+task's current recorded state or report not found. Implementation and closeout
+completed on 2026-10-25. G1-G2 and test coverage simplified with user approval
+on 2026-10-23. The phased implementation sequence and application-level status
+and missing-ID test boundaries were agreed on 2026-10-25.
 
 No processing transitions, retries, worker ownership, terminal errors, PDF
 verification, or download behavior. Authentication remains owned by S14.
@@ -36,16 +37,8 @@ references, storage locations, or download links, including for Succeeded.
 
 | Outcome                          | HTTP | Error code                 |
 | -------------------------------- | ---- | -------------------------- |
-| Malformed GUID                   | 400  | `invalid_task_id`          |
 | Valid GUID with no task record   | 404  | `task_not_found`           |
-| Task storage unavailable         | 503  | `task_storage_unavailable` |
-| Corrupt state / unexpected error | 500  | Existing generic handling  |
 
-Use existing Problem Details mapping and its `errorCode` extension for 400, 404,
-and 503. Preserve existing generic exception handling and logging for 500.
-Treat the all-zero GUID as a valid-format unknown ID. Validate malformed IDs
-explicitly; do not let a GUID route constraint turn them into route-level 404s.
-Preserve S14 authentication behavior without new authentication-body guarantees.
 
 ### Application
 
@@ -53,7 +46,8 @@ Preserve S14 authentication behavior without new authentication-body guarantees.
 - Return `Result<GetTaskStatusResponse>` with `Guid TaskId` and `string Status`.
 - Reuse `ITaskStore.FindTaskAsync(TaskId, CancellationToken)`.
 - Keep HTTP mapping in the API; never serialize the domain task directly.
-- Distinguish a missing row from unavailable storage or a missing table.
+- Missing-table and storage-outage differentiation is deferred from the
+  simplified S11 scope; see the closeout limitations.
 - No new repository interface or persistence schema.
 
 ## Domain model
@@ -61,228 +55,111 @@ Preserve S14 authentication behavior without new authentication-body guarantees.
 - Use the existing Ardalis.SmartEnum dependency for `HtmlToPdfTaskStatus`.
 - Define four closed instances: Pending, Processing, Succeeded, Failed.
 - Use private status construction and explicit boundary mapping by stable name.
-- Preserve current HTTP/storage strings; no numeric serialization or migration.
-- Keep task properties limited to `TaskId`, `AcceptedAt`, and typed `Status`.
-- Keep `TaskId` behavior unchanged.
-- New tasks use `CreatePending`; rehydration restores any known recorded state.
-- Reject missing, blank, unknown, numeric, or wrong-case stored names.
-- Corrupt data produces a logged 500, never Pending, 404, or unavailable 503.
-- Lookup reports the record without repairing it or inspecting PDF storage.
+- Accept only exact stable names in storage. Unknown, incorrectly cased, or
+  missing status values are corruption; never normalize or default them.
 - Defer transition methods and additional lifecycle invariants to later stories.
-
-## Gherkin Scenarios (approved)
-
-Derived from [S11 acceptance criteria](S11-task-status.md#acceptance-criteria)
-and the agreed contracts above. Each examples row is an independent case.
-No tests, implementation tasks, or code were added during scenario mapping.
-
-### G1: Report the requested task's recorded progress
-
-```gherkin
-Scenario Outline: Report recorded progress without delivering an invoice
-  Given an accepted invoice task has recorded progress of <progress>
-  And the Author is authenticated
-  When the Author looks up that task's progress by its task ID
-  Then the lookup succeeds and reports only that task's ID and <progress>
-  And no invoice content, result reference, storage location, or download link is provided
-  And the lookup leaves the task's recorded progress unchanged
-
-  Examples:
-    | progress   |
-    | Pending    |
-    | Processing |
-    | Succeeded  |
-    | Failed     |
-```
-
-### G2: Distinguish an unknown task from an invalid task ID
-
-```gherkin
-Scenario Outline: Explain why a task cannot be identified
-  Given the Author is authenticated
-  And <task ID condition>
-  When the Author looks up invoice task progress using that task ID
-  Then the lookup reports <outcome> without reporting task progress
-
-  Examples:
-    | task ID condition                                                    | outcome                |
-    | no task exists with ID 00000000-0000-0000-0000-000000000099             | the task was not found |
-    | no task exists with ID 00000000-0000-0000-0000-000000000000             | the task was not found |
-    | the supplied task ID is not in the required format                     | the task ID is invalid |
-```
-
-## Test plan
-
-Follow [testing strategy](../../testing-strategy.md) and
-[ADR-004 hosting boundaries](../../adr/ADR-004-test-hosting-strategy.md).
-Protocol and test-design details stay outside Gherkin.
-
-### Test coverage matrix
-
-| Scenario                                    | Use Case Boundary                                                    | Layer       | Double Type                                                                                                        | Walking Skeleton                | Priority |
-| ------------------------------------------- | -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------- | -------- |
-| G1 / AC-01: Recorded progress HTTP contract | HTTP lookup -> `GetTaskStatus(TaskId)` through production DI         | API         | `WebApplicationFactory<Program>` with real application/infrastructure registrations and storage via Testcontainers | Strategy C (real local storage) | P1       |
-| G1 / AC-01: Recorded progress behavior      | `GetTaskStatus(TaskId)`                                              | Application | InMemory `ITaskStore`; real domain objects; no I/O                                                                 | -                               | P1       |
-| G2 / AC-02: Unknown task behavior           | `GetTaskStatus(TaskId)`                                              | Application | InMemory `ITaskStore` with no matching record; no I/O                                                              | -                               | P2       |
-| G2 / AC-02: Unknown task HTTP contract      | HTTP lookup -> `GetTaskStatus(TaskId)` through production DI         | API         | `WebApplicationFactory<Program>` with real application/infrastructure registrations and storage via Testcontainers | -                               | P3       |
-| G2: Malformed task ID                       | HTTP validation before `GetTaskStatus(TaskId)`; use case not entered | API         | `WebApplicationFactory<Program>` with real application/infrastructure registrations and storage via Testcontainers | -                               | P3       |
-
 
 ## Implementation plan
 
-Execute in order, one slice per step; no re-planning.
+Execute phases in order. Use test -> minimal implementation -> verification
+for each behavior change; keep the walking skeleton green after phase 1.
+Add lower-layer tests only for behavior not already verified through HTTP,
+following the [testing strategy](../../testing-strategy.md).
 
-### Step 1 - Pending walking skeleton (API)
+### Phase 1: Walking skeleton
 
-- Scenario: `Report recorded progress without delivering an invoice`, Pending
-  example; test-plan row `G1 / AC-01: Recorded progress HTTP contract`
-- Create: `tests\HtmlToPdf.Api.Tests\Features\GetTaskStatusTests.cs`;
-  class `GetTaskStatusTests`, test
-  `GivenPendingTask_WhenLookedUp_ThenReturnsOnlyTaskIdAndPending`
-- Enters through: authenticated `GET /api/tasks/{taskId}` ->
-  `IQueryBus` -> `GetTaskStatus(TaskId)` use case
-- Real: production DI, `ITaskStore` backed by Azurite via Testcontainers
-- Write the RED test with a persisted Pending record. Assert 200, exactly the
-  `taskId` and `status` JSON properties, and an unchanged stored record.
-- Create `src\HtmlToPdf.Application\Features\GetTaskStatusUseCase.cs` containing
-  `GetTaskStatus`, `GetTaskStatusResponse`, and `GetTaskStatusUseCase`.
-  Implement the minimum Pending lookup through `ITaskStore.FindTaskAsync`.
-  Wire the query handler in
-  [DependencyInjection.cs](../../../src/HtmlToPdf.Infrastructure/DependencyInjection.cs)
-  and GET endpoint in
-  [TasksEndpoints.cs](../../../src/HtmlToPdf.Api/Endpoints/TasksEndpoints.cs).
-  Finish GREEN through real DI; do not substitute the query handler or store.
+- [x] Write one failing API test: submit HTML -> receive 202 -> follow Location
+  -> receive 200 with exactly the same taskId and status Pending.
+- [x] Reuse the existing API factory, authenticated test identity, and real
+  Azurite persistence. Use unique task IDs and isolate test data.
+- [x] Wire the query, handler, DI registration, and GET endpoint through
+  FindTaskAsync. Read the persisted status; do not hardcode Pending or replace
+  production persistence with an in-memory store.
+- [x] Make the test green using the existing string status. Verify the
+  existing submission test remains green.
 
-### Step 2 - Recorded progress acceptance (Application)
+Exit: submission -> durable task record -> HTTP lookup works through real
+application and infrastructure registrations. No worker, PDF, browser,
+deployment, or full Aspire host is needed.
 
-- Scenario: `Report recorded progress without delivering an invoice`, all
-  `Pending`, `Processing`, `Succeeded`, and `Failed` examples;
-  test-plan row `G1 / AC-01: Recorded progress behavior`
-- Create: `tests\HtmlToPdf.Application.Tests\Features\GetTaskStatusAcceptanceTests.cs`;
-  class `GetTaskStatusAcceptanceTests`, theory
-  `GivenRecordedProgress_WhenLookedUp_ThenReturnsRequestedTaskWithoutChanges`
-- Enters through: `GetTaskStatusUseCase.HandleAsync(GetTaskStatus, ...)`
-- Double: existing `InMemoryTaskStore`; real domain objects; no I/O
-- Seed each known state independently. Assert the requested ID and stable status
-  name, including Failed as a successful lookup, and unchanged persisted data.
-  Also verify a different requested ID does not return the seeded task.
-- Create `src\HtmlToPdf.Domain\HtmlToPdfTaskStatus.cs`; class
-  `HtmlToPdfTaskStatus` with four closed SmartEnum instances. Update
-  [HtmlToPdfTask.cs](../../../src/HtmlToPdf.Domain/HtmlToPdfTask.cs)
-  for typed status, `CreatePending`, and rehydration of known names.
-  Update `GetTaskStatusUseCase`, plus the existing
-  [SubmitTaskUseCase.cs](../../../src/HtmlToPdf.Application/Features/SubmitTaskUseCase.cs)
-  and [TaskEntity.cs](../../../src/HtmlToPdf.Infrastructure/TaskEntity.cs),
-  to map stable names explicitly and keep HTTP/storage strings unchanged.
-- Domain extraction: `M4 negative - saturated by AC` for the four-state lookup;
-  no separate policy or rule-sweep tests. Invalid persisted names are exercised
-  at the storage boundary in Step 3, not by adding lifecycle invariants.
+### Phase 2: Closed status model and recorded states
 
-### Step 3 - Recorded state persistence (Infrastructure)
+- [x] Introduce HtmlToPdfTaskStatus with four closed instances. Wire the domain
+  task, pending creation, storage serialization/rehydration, and explicit
+  POST/GET response mapping. Keep HTTP and persisted strings unchanged.
+- [x] Cover Processing, Succeeded, and Failed through GetTaskStatusUseCase with
+  the existing in-memory task store. Reuse the API skeleton for Pending;
+  do not add transitions or duplicate its coverage.
+- [x] Assert each application lookup succeeds with the same taskId and exact
+  status name, including Failed. A Succeeded task needs no PDF. Keep the
+  HTTP 200 and exact JSON shape assertions in the API skeleton, not a status
+  matrix. Remove the storage-specific ETag assertions from this phase.
+- [x] Keep the skeleton and existing submission behavior green after replacing
+  the internal representation.
 
-- Scenario: `Report recorded progress without delivering an invoice`, all four
-  progress examples; test-plan row
-  `G1 / AC-01: Recorded progress HTTP contract` (supporting storage checks)
-- Create: `tests\HtmlToPdf.Api.Tests\Infrastructure\AzureTableTaskStoreTests.cs`;
-  class `AzureTableTaskStoreTests`, theory
-  `GivenRecordedState_WhenLoaded_ThenPreservesTaskIdentityTimeAndState`
-- Enters through: `ITaskStore.StoreTaskAsync` / `FindTaskAsync`, the persistence
-  port consumed by the `GetTaskStatus(TaskId)` use case
-- Real: `AzureTableTaskStore` and Azure Tables in Azurite via Testcontainers
-- Verify all four stable names round-trip without numeric serialization or a
-  schema change. Seed malformed raw rows separately: missing, blank, unknown,
-  numeric, and wrong-case status names must fail rehydration, not default.
-- Complete mapping in
-  [TaskEntity.cs](../../../src/HtmlToPdf.Infrastructure/TaskEntity.cs)
-  and [AzureTableTaskStore.cs](../../../src/HtmlToPdf.Infrastructure/AzureTableTaskStore.cs)
-  as required by these tests. Keep decoding failures distinct from dependency
-  unavailability. Do not introduce another repository interface.
+Exit: application tests verify the three additional recorded status names without
+HTTP or storage containers. The API skeleton verifies Pending through real
+persistence and HTTP mapping. Persistence round-trip coverage for the additional
+statuses is not claimed. No lifecycle rules added.
 
-### Step 4 - Remaining progress HTTP contracts (API)
+### Phase 3: Failure contracts
 
-- Scenario: `Report recorded progress without delivering an invoice`,
-  `Processing`, `Succeeded`, and `Failed` examples;
-  test-plan row `G1 / AC-01: Recorded progress HTTP contract`
-- Extend the Step 1 file: `GetTaskStatusTests`, theory
-  `GivenRecordedProgress_WhenLookedUp_ThenReturnsOnlyTaskIdAndStatus`
-- Enters through: authenticated `GET /api/tasks/{taskId}` ->
-  `GetTaskStatus(TaskId)` through production DI
-- Real: existing API factory and Azurite; seed each recorded state directly,
-  without a worker or state transitions
-- Assert 200 even for Failed; exactly `taskId` and `status`; no invoice data,
-  result reference, storage location, or download link even for Succeeded.
-  Compare the stored record before and after lookup. Missing PDF data must not
-  affect lookup. Keep Step 1 as the sole walking skeleton.
+- [x] Cover an unknown valid ID and the all-zero GUID through
+  GetTaskStatusUseCase with the existing in-memory task store seeded with a
+  different task. Assert failure, ErrorKind.NotFound, and task_not_found.
 
-### Step 5 - Unknown task acceptance (Application)
+Exit: both missing-ID cases are verified at the application seam. HTTP 404
+mapping is not independently tested by these cases. No outage or corruption
+cases are included in this phase.
 
-- Scenario: `Explain why a task cannot be identified`, both unknown-ID examples
-  (`00000000-0000-0000-0000-000000000099` and
-  `00000000-0000-0000-0000-000000000000`);
-  test-plan row `G2 / AC-02: Unknown task behavior`
-- Extend the Step 2 file: `GetTaskStatusAcceptanceTests`, theory
-  `GivenUnknownTaskId_WhenLookedUp_ThenReturnsTaskNotFound`
-- Enters through: `GetTaskStatusUseCase.HandleAsync(GetTaskStatus, ...)`
-- Double: existing `InMemoryTaskStore` with no matching record
-- Implement `Error.NotFound` with code `task_not_found` in
-  `GetTaskStatusUseCase`. Assert failure without a progress response for both
-  IDs. Preserve `TaskId` behavior: the all-zero GUID is valid format.
+Verification: `dotnet test tests\HtmlToPdf.Application.Tests` passed all 12
+tests on 2026-10-25 with no warnings. The new cases passed immediately against
+the existing handler; no production changes were needed.
 
-### Step 6 - Unknown task HTTP contract (API)
+### Phase 4: Regression and closeout
 
-- Scenario: `Explain why a task cannot be identified`, both unknown-ID examples;
-  test-plan row `G2 / AC-02: Unknown task HTTP contract`
-- Extend the Step 1 file: `GetTaskStatusTests`, theory
-  `GivenUnknownTaskId_WhenLookedUp_ThenReturns404TaskNotFound`
-- Enters through: authenticated `GET /api/tasks/{taskId}` ->
-  `GetTaskStatus(TaskId)` through production DI
-- Real: existing API factory and Azurite with the table present but no matching row
-- Assert 404 Problem Details, `errorCode = task_not_found`, and no progress for
-  both IDs. Use the existing
-  [ResultHttpExtensions.cs](../../../src/HtmlToPdf.Api/Common/ResultHttpExtensions.cs);
-  do not treat storage failures as an absent task.
+- [x] Run the solution build, affected API/application regression suites,
+  and existing architecture checks.
+- [x] Confirm read-only lookup, exact response shape, and no PDF access,
+  result references, storage locations, download links, or lifecycle changes.
+- [x] Update S11 task completion and story/planning status only after checks
+  pass. Record verification results; leave unrelated documentation unchanged.
 
-### Step 7 - Malformed task ID (API)
+Exit: both acceptance criteria are verified at the agreed seams. HTTP shape and
+real persistence wiring are covered by the Pending walking skeleton; the status
+matrix and missing-ID cases stay at the application boundary.
 
-- Scenario: `Explain why a task cannot be identified`, invalid-format example;
-  test-plan row `G2: Malformed task ID`
-- Extend the Step 1 file: `GetTaskStatusTests`, test
-  `GivenMalformedTaskId_WhenLookedUp_ThenReturns400InvalidTaskId`
-- Enters through: HTTP validation before `GetTaskStatus(TaskId)`; the use case
-  is not entered
-- Real: existing API factory and production DI; no seeded task required
-- Update [TasksEndpoints.cs](../../../src/HtmlToPdf.Api/Endpoints/TasksEndpoints.cs)
-  to parse the route string explicitly and return validation Problem Details
-  with `errorCode = invalid_task_id`. Assert 400 with no progress, not a
-  route-level 404; do not add a GUID route constraint. Confirm validation
-  precedes query dispatch without replacing production services.
+#### Verification results
 
-### Step 8 - Storage and corruption contract safeguards
+All commands passed on 2026-10-25:
 
-- Scenario: G1 lookup and G2 unknown-task distinction; test-plan rows
-  `G1 / AC-01: Recorded progress HTTP contract` and
-  `G2 / AC-02: Unknown task HTTP contract` (supporting error-contract probes)
-- Extend the Step 3 file: `AzureTableTaskStoreTests`, tests
-  `GivenMissingRow_WhenLoaded_ThenReturnsNoTask` and
-  `GivenMissingTable_WhenLoaded_ThenReportsStorageFailure`
-- Extend the Step 1 file: `GetTaskStatusTests`, tests
-  `GivenUnavailableTaskStorage_WhenLookedUp_ThenReturns503`,
-  `GivenMissingTaskTable_WhenLookedUp_ThenReturns503`, and theory
-  `GivenCorruptRecordedState_WhenLookedUp_ThenReturnsLogged500`
-- Enters through: `ITaskStore.FindTaskAsync` for adapter probes; authenticated
-  GET -> `GetTaskStatus(TaskId)` through production DI for HTTP probes
-- Real: isolated Azurite fixtures; raw corrupt rows and controlled storage/table
-  loss, not replacement application or infrastructure registrations
-- Fix the blanket 404 catch in
-  [AzureTableTaskStore.cs](../../../src/HtmlToPdf.Infrastructure/AzureTableTaskStore.cs):
-  only a missing entity is not found; a missing table is storage failure.
-  Map unavailable storage to `Error.Unavailable` / `task_storage_unavailable`
-  through the lookup use case, including failures during store initialization.
-  Corrupt state and unexpected exceptions retain existing generic logging and
-  500 handling; do not relabel them as 404 or 503.
-- Assert exact Problem Details codes for 503 and no progress on errors.
-  Run the focused lookup tests, existing submission tests, and architecture
-  tests; build the solution to detect any remaining typed-status consumers.
+| Command | Result |
+| --- | --- |
+| `dotnet build --no-restore` | Succeeded, 0 errors, 1 existing NU1902 warning |
+| `dotnet test tests\HtmlToPdf.Application.Tests --no-restore` | 12 passed |
+| `dotnet test tests\HtmlToPdf.Api.Tests --no-restore` | 6 passed |
+| `dotnet test tests\HtmlToPdf.Architecture.Tests --no-restore` | 18 passed |
+
+The build warning concerns MessagePack 2.5.302 and
+[GHSA-qhrr-8q5h-9q3h](https://github.com/advisories/GHSA-qhrr-8q5h-9q3h).
+No dependencies were changed during closeout.
+
+Manual code inspection confirmed the lookup invokes only the task-store read
+operation and maps to a response with taskId and status. It does not access PDF
+storage, expose result references or download links, or introduce lifecycle
+transitions. The storage constructor retains its existing table-initialization
+behavior; lookup does not update task records.
+
+#### Closeout limitations
+
+- The additional statuses are verified in application tests, not through Azure
+  serialization or separate HTTP cases.
+- HTTP 404 and errorCode mapping were inspected in the existing shared result
+  mapper, not independently exercised by the new missing-ID tests.
+- Missing-table, outage, and corrupt-state scenarios remain outside the
+  simplified Phase 3 coverage. The current store returns null for storage 404
+  exceptions, so a missing table can be reported as a missing task. This
+  differentiation is not implemented or claimed as verified.
 
 ## Unresolved questions
 

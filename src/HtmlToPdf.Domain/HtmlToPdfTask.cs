@@ -4,11 +4,11 @@ public sealed class HtmlToPdfTask
 {
     public TaskId TaskId { get; private set; }
 
-    public string Status { get; private set; }
+    public HtmlToPdfTaskStatus Status { get; private set; }
 
     public DateTimeOffset AcceptedAt { get; private set;}
 
-    public HtmlToPdfTask(TaskId taskId, DateTimeOffset acceptedAt, string status)
+    public HtmlToPdfTask(TaskId taskId, DateTimeOffset acceptedAt, HtmlToPdfTaskStatus status)
     {
         TaskId = taskId;
         Status = status;
@@ -17,7 +17,7 @@ public sealed class HtmlToPdfTask
 
     public static HtmlToPdfTask CreatePending(TaskId taskId, DateTimeOffset acceptedAt)
     {
-        return new HtmlToPdfTask(taskId, acceptedAt, "Pending");
+        return new HtmlToPdfTask(taskId, acceptedAt, HtmlToPdfTaskStatus.Pending);
     }
 }
 

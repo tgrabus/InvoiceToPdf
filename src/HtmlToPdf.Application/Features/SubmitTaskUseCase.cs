@@ -85,6 +85,6 @@ public sealed class SubmitTaskUseCase : ICommandHandler<SubmitTask, SubmitTaskRe
                 "The task could not be handed over for processing.");
         }
 
-        return new SubmitTaskResponse(taskId.Value, task.Status);
+        return new SubmitTaskResponse(taskId.Value, task.Status.Name);
     }
 }

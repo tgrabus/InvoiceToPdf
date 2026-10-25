@@ -20,12 +20,12 @@ public sealed class TaskEntity : ITableEntity
             PartitionKey = task.TaskId.Value.ToString("N"),
             RowKey = "task",
             AcceptedAt = task.AcceptedAt,
-            Status = task.Status
+            Status = task.Status.Name
         };
     }
 
     public static HtmlToPdfTask ToDomain(TaskEntity entity)
     {
-        return new HtmlToPdfTask(new TaskId(Guid.Parse(entity.PartitionKey)), entity.AcceptedAt, entity.Status);
+        return new HtmlToPdfTask(new TaskId(Guid.Parse(entity.PartitionKey)), entity.AcceptedAt, HtmlToPdfTaskStatus.FromStableName(entity.Status));
     }
 }
