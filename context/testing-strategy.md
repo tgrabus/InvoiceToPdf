@@ -8,16 +8,7 @@ ms.topic: concept
 ## Test Design per Story
 
 - One walking skeleton test (happy path scenario) on API level should exist to verify the feature end-to-end flow early.
-- All other scenarios should be covered with focused tests at the appropriate boundary level (Application, Infrastructure, Domain).
-
-## Skill Guidance
-
-Repository instructions and this strategy define project policy. Installed skills provide on-demand methods, not permission to replace that policy. Surface conflicting skill rules before applying them; do not silently import project layouts, scenario quotas, tools, or completion gates.
-
-| Skill                        | Use                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `test-design-mandates`       | Map agreed examples to boundaries and assertions; check for missing or redundant coverage. |
-| `clean-architecture-testing` | Select boundaries and doubles using the existing test projects and ADR-004 hosting split.  |
+- Add tests at other layers only for behavior the API test does not verify
 
 ## Layer Mapping
 
