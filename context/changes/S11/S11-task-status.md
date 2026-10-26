@@ -45,9 +45,9 @@ Then the lookup reports that the task was not found
 
 ## Out of Scope
 
-* Moving a task between states and recording terminal errors belongs to [S12](../S12/S12-process-single-page-invoice.md).
+* Moving a task through processing to success belongs to [S12](../S12/S12-process-single-page-invoice.md).
 * Downloading a succeeded task's PDF by task ID through a separate endpoint, and inspecting its content, belongs to [S13](../S13/S13-retrieve-invoice-pdf.md).
-* Recovering interrupted work and enforcing the attempt limit belongs to S04.
+* Recording terminal errors, recovering interrupted work, and enforcing the attempt limit belong to S04.
 * Authentication behavior is delivered by [S14](../S14/S14-authenticate-api-requests.md) and is not repeated here.
 
 ## Technical Notes
