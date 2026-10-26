@@ -98,10 +98,6 @@ One new resource group groups the resources in `polandcentral` for lifecycle man
 | Azure Monitor diagnostic settings | Route Storage data-plane logs to Log Analytics. | Resource-scoped diagnostic settings |
 | RBAC role assignments | Grant identities and deployers only the access their responsibilities require. | Scoped runtime data-plane and deployment roles |
 
-The dev-test resource group has a €100 monthly cost budget with actual-cost notifications at 50%, 80%, and 100%. The amount uses the subscription billing currency. Budget alerts are not a hard spending cap.
-
-Aspire provisions and deploys the AppHost model. GitHub Actions validates pull requests and deploys successful merges to `main` using OIDC. The first cloud deployment and federated identity setup are operator-run. See [dev-test deployment](../deployment/dev-test.md).
-
 ## API Authentication
 
 API endpoints require a signed JWT bearer token by default. The API validates the token signature, issuer, audience, and expiration. The fallback authorization policy protects endpoints unless an endpoint explicitly opts out.

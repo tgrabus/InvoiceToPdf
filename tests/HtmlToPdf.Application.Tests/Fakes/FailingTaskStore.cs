@@ -12,7 +12,7 @@ public sealed class FailingTaskStore : ITaskStore
         CancellationToken cancellationToken) =>
         Task.FromResult<HtmlToPdfTask?>(null);
 
-    public Task StoreTaskAsync(
+    public Task CreateTaskAsync(
         HtmlToPdfTask task,
         CancellationToken cancellationToken)
     {

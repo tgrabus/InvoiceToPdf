@@ -65,7 +65,7 @@ public sealed class SubmitTaskUseCase : ICommandHandler<SubmitTask, SubmitTaskRe
 
         try
         {
-            await _taskStore.StoreTaskAsync(task, cancellationToken);
+            await _taskStore.CreateTaskAsync(task, cancellationToken);
         }
         catch (SubmissionStorageException)
         {

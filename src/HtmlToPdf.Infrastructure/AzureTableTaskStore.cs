@@ -49,7 +49,7 @@ public sealed class AzureTableTaskStore : ITaskStore
         }
     }
 
-    public async Task StoreTaskAsync(HtmlToPdfTask task, CancellationToken cancellationToken)
+    public async Task CreateTaskAsync(HtmlToPdfTask task, CancellationToken cancellationToken)
     {
         try
         {

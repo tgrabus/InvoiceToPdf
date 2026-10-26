@@ -13,7 +13,7 @@ depends_on:
 ## Story
 
 As the Author,
-I want an accepted single-page invoice task to progress through processing to success with a real stored PDF,
+I want an accepted html (invoice) task to progress through processing to success with a real stored PDF,
 so that I can verify the first working invoice-generation flow.
 
 ## Acceptance Criteria

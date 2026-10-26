@@ -26,7 +26,7 @@ public sealed class GetTaskStatusUseCaseTests
         var taskId = new TaskId();
         var acceptedAt = new DateTimeOffset(2026, 10, 25, 12, 0, 0, TimeSpan.Zero);
         var taskStore = new InMemoryTaskStore();
-        await taskStore.StoreTaskAsync(
+        await taskStore.CreateTaskAsync(
             new HtmlToPdfTask(taskId, acceptedAt, recordedStatus),
             cancellationToken);
         var useCase = new GetTaskStatusUseCase(taskStore);
@@ -50,7 +50,7 @@ public sealed class GetTaskStatusUseCaseTests
         var taskStore = new InMemoryTaskStore();
         var recordedTaskId = new TaskId(Guid.Parse("00000000-0000-0000-0000-000000000002"));
         var acceptedAt = new DateTimeOffset(2026, 10, 25, 12, 0, 0, TimeSpan.Zero);
-        await taskStore.StoreTaskAsync(
+        await taskStore.CreateTaskAsync(
             HtmlToPdfTask.CreatePending(recordedTaskId, acceptedAt),
             cancellationToken);
         var useCase = new GetTaskStatusUseCase(taskStore);

@@ -15,7 +15,7 @@ public sealed class InMemoryTaskStore : ITaskStore
                 ? StoredTask
                 : null);
 
-    public Task StoreTaskAsync(
+    public Task CreateTaskAsync(
         HtmlToPdfTask task,
         CancellationToken cancellationToken)
     {
