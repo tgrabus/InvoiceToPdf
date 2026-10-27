@@ -37,10 +37,6 @@ public sealed class AzureTableTaskStore : ITaskStore
 
             return TaskEntity.ToDomain(response.Value!);
         }
-        catch (RequestFailedException exception) when (exception.Status == 404)
-        {
-            return null;
-        }
         catch (RequestFailedException exception)
         {
             throw new SubmissionStorageException(

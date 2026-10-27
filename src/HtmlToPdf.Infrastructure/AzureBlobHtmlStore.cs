@@ -24,10 +24,6 @@ public sealed class AzureBlobHtmlStore([FromKeyedServices(DependencyInjection.Az
         {
             return await blob.OpenReadAsync(cancellationToken: cancellationToken);
         }
-        catch (RequestFailedException exception) when (exception.Status == 404)
-        {
-            return null;
-        }
         catch (RequestFailedException exception)
         {
             throw new SubmissionStorageException(

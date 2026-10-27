@@ -17,7 +17,7 @@ public sealed class AzureQueueTaskStorage(QueueClient queueClient) : ITaskQueue
                 task.TaskId.Value.ToString("N"),
                 cancellationToken);
         }
-        catch (RequestFailedException exception) when (!cancellationToken.IsCancellationRequested)
+        catch (RequestFailedException exception)
         {
             throw new TaskQueueException(
                 "The task could not be handed over for processing.",

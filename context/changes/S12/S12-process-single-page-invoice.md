@@ -24,7 +24,6 @@ so that I can verify the first working invoice-generation flow.
 Given an accepted task contains the agreed invoice fixture and is recorded as Pending
 When the worker starts processing that task from the queue
 Then the task is recorded as Processing
-And that state is observable through status lookup while processing is in progress
 ```
 
 ### AC-02: Report success only after storing the task's PDF
@@ -33,8 +32,6 @@ And that state is observable through status lookup while processing is in progre
 Given the worker has rendered a PDF for an accepted task
 When the worker records successful completion
 Then that task's PDF has already been durably stored
-And the task has an internal association with that stored PDF
-And status lookup reports Succeeded with only taskId and status
 ```
 
 ## Out of Scope
@@ -45,31 +42,54 @@ And status lookup reports Succeeded with only taskId and status
   this story does not establish recovery or eventual terminal-outcome guarantees.
 * Downloading a succeeded task's PDF and visually inspecting it belong to
   [S13](../S13/S13-retrieve-invoice-pdf.md).
-* Multi-page and non-fixture correctness are not guaranteed by this story.
-  This does not introduce fixture-based submission restrictions or change the
-  existing HTML acceptance rules.
 * PDF retention belongs to S06 in the [roadmap](../../roadmap.md).
 * No acceptance-to-completion duration or throughput target is promised here.
 
 ## Technical Notes
 
-* Follow the existing [architecture](../../../docs/architecture.md): a dedicated
-  worker consumes task references from `pdf-tasks`, reads accepted HTML from
-  private input storage, and stores generated PDFs in the private `pdfs` Blob
-  container. This is not in-process background rendering inside the API.
-* Durable storage means the PDF is persisted in Blob storage, not only in
-  worker memory or a temporary local file. Blob naming and the internal mapping
-  from task ID to its authoritative PDF are planning decisions.
-* Preserve the [S11 status contract](../S11/S11-task-status.plan.md#http).
-  The response contains only `taskId` and `status`; PDF references, storage
-  locations, download links, and error details remain excluded.
-* The mechanism that protects the authoritative result across repeated or
-  concurrent deliveries is a planning decision. The acceptance criteria do not
-  require exactly-once queue delivery or deduplication of client submissions.
-* Require a finite render timeout, as established by
-  [ADR-001](../../adr/ADR-001-pdf-browser-library.md). Choose its numeric value
-  during planning. The PRD's acceptance-latency target is not a rendering or
-  end-to-end completion target.
+* Follow the [architecture](../../../docs/architecture.md): a separate worker
+  consumes `pdf-tasks`. Keep orchestration in Application and Playwright/Storage
+  adapters in Infrastructure. Worker registration, queue receive/delete, task
+  updates, and PDF storage still need implementation.
+* Follow the proposed [sequence](S12-process-single-page-invoice.sequence.md):
+  persist Processing, load HTML, render, upload to private `pdfs`, persist
+  Succeeded with its PDF association, then acknowledge the message. Proposed
+  naming: `{taskId:N}.pdf` and internal `PdfBlobName`. Retain input HTML.
+* The [prototype](../../../src/HtmlToPdf.PlaywrightPrototype/README.md) generated
+  PDFs on Windows and in Docker via CDP; it does not prove production isolation
+  or long-lived worker behavior. Adapt its
+  [rendering code](../../../src/HtmlToPdf.PlaywrightPrototype/Program.cs).
+* Rendering recipe: `ConnectOverCDPAsync`, fresh disposable context per task,
+  JavaScript/service workers/downloads disabled, offline mode, all routed
+  requests aborted. Use `SetContentAsync` with load wait, await
+  `document.fonts.ready`, then `PdfAsync`: A4, backgrounds on, CSS page size
+  preferred. Return PDF bytes/stream for Blob upload.
+* The prototype supports inline CSS and `data:` images/fonts; relative assets
+  do not resolve against the input file. Blocked/missing resources can still
+  yield a PDF. Resource-validation and PDF-link policies remain planning
+  decisions; S01 submission validation is unchanged.
+* Reuse Chromium per worker per [ADR-001](../../adr/ADR-001-pdf-browser-library.md).
+  The [entrypoint](../../../src/HtmlToPdf.PlaywrightPrototype/start-container.sh)
+  demonstrates startup, temporary profiles, loopback CDP discovery/readiness,
+  and shutdown. Adapt it to the worker's lifetime; keep CDP private.
+* Use the [prototype Dockerfile](../../../src/HtmlToPdf.PlaywrightPrototype/Dockerfile)
+  as a reference: .NET 10 plus matching Playwright/browser image, non-root user,
+  no runtime browser downloads. Pin the shipping image digest per ADR-001.
+* Verify target-host sandbox, egress, and resource limits. The local seccomp and
+  `SYS_CHROOT` setup is not validated for Azure; `--network none` cannot serve
+  a worker needing Storage. Keep the Chromium sandbox enabled. Same-container
+  Chromium shares the worker's security boundary and identity exposure; CDP
+  and request blocking do not provide isolation. Confirm this trade-off during
+  planning before treating the prototype setup as approved deployment design.
+* No new 30-second whole-render deadline: Playwright timeouts do not bound the
+  full conversion. Reconcile ADR-001's timeout expectation during planning.
+  Duplicate-delivery protection and crash recovery remain deferred.
+* Preserve the [S11 status contract](../S11/S11-task-status.plan.md#http): only
+  `taskId` and `status`; keep PDF references and storage locations internal.
+* Follow the [testing strategy](../../testing-strategy.md): verify processing
+  order, durable upload before success/acknowledgement, real fixture rendering,
+  script/resource restrictions, repeated contexts, and shutdown. Upload failure
+  must not record Succeeded; terminal failure recording remains S04.
 
 ## Dependencies
 
