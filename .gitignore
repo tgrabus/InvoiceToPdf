@@ -13,3 +13,4 @@ aspire-output/
 !.env.example
 .copilot-tracking
 .agents
+/prototypes
