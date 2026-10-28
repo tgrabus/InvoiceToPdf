@@ -10,10 +10,7 @@ Load these on demand; do not read them all upfront.
 - `context/testing-strategy.md` - test layers, hosting and conventions; read before writing tests.
 - `context/roadmap.md` - roadmap and story ordering.
 - `context/adr/` - architecture decision records
-- 
-## Architecture
-- follow clean architecture 
-- load skill when needed `clean-architecture-dotnet`
+
 
 ## Project Structure
 

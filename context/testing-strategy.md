@@ -5,19 +5,22 @@ ms.date: 2026-10-26
 ms.topic: concept
 ---
 
-## Test Design per Story
+## Test Design
 
-- Use API tests for walking-skeleton integration and HTTP-specific behavior.
-- Prefer the lowest layer that can verify the behavior. 
+- Write integration test(s) for walking-skeleton.
+- Usecase tests should target Application layer.
+- Domain tests should focus on business rules and invariants when it is relevant.
+- Infrastructure tests should focus on integrations with external systems and adapters.
+- Folow test pyramid principles.
+- GWT (Given-When-Then) for naming
+- AAA (Arrange-Act-Assert) for structuring test scenarios
 
+## Test Mapping
 
-## Layer Mapping
-
-| Project                        | Boundary                                                        | Tools and test behavior                                              |
-| ------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `HtmlToPdf.Application.Tests`  | Application use cases                                           | xUnit v3 tests use focused fakes or substitutes for ports.           |
-| `HtmlToPdf.Infrastructure.Tests` | Infrastructure integrations, such as Azure Table Storage or the PDF renderer | Add integration tests where required; use real dependencies (mocked via wiremock) or emulators, with `Testcontainers` where applicable. |
-| `HtmlToPdf.Api.Tests`          | HTTP API plus real application and infrastructure registrations | Use `WebApplicationFactory`, `Testcontainers`.                       |
-| `HtmlToPdf.Worker.Tests`       | Worker host wiring, queue consumption, acknowledgement and redelivery, and shutdown | Add worker-specific tests when required; host the worker independently and use `Testcontainers` for dependencies where applicable. |
-| `HtmlToPdf.E2E.Tests`          | The complete journey                                            | Use `Aspire.Hosting.Testing`.                                        |
-| `HtmlToPdf.Architecture.Tests` | Project dependencies and architecture conventions               | Keep architecture rules separate from behavior and acceptance tests. |
+| Layer Type   | Tool                                         |
+| ------------ | -------------------------------------------- |
+| Application  | xUnit, Fakes, Substitutes                    |
+| Integration  | xUnit, Testcontainers, Wiremock              |
+| Presentation | xUnit, WebApplicationFactory, Testcontainers |
+| E2E          | xUnit, Aspire.Hosting.Testing                |
+| Architecture | xUnit, ArchUnit or similar                   |
