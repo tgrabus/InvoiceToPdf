@@ -1,9 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="coverlet.collector">
       <PrivateAssets>all</PrivateAssets>
@@ -18,17 +16,10 @@
     </PackageReference>
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\..\src\HtmlToPdf.Api\HtmlToPdf.Api.csproj" />
-    <ProjectReference Include="..\..\src\HtmlToPdf.Application\HtmlToPdf.Application.csproj" />
-    <ProjectReference Include="..\..\src\HtmlToPdf.Domain\HtmlToPdf.Domain.csproj" />
-    <ProjectReference Include="..\..\src\HtmlToPdf.Infrastructure\HtmlToPdf.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\HtmlToPdf.Worker\HtmlToPdf.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Tasks\HtmlToPdf.Tasks\HtmlToPdf.Tasks.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
-
 </Project>

@@ -1,10 +1,10 @@
 # S12 implementation tasks
 
-Status: Tasks 1-9 implemented and locally verified on 2026-10-28. Docker task 10 remains. Source: [plan](plan.md) and [specification](../S12-process-single-page-invoice.spec.md).
+Status: Tasks 1-9 implemented previously; Task 10 implemented and smoke-verified on 2026-11-03. See [runtime verification](../S12-runtime-verification.md) for results and existing formatting/renderer limitations. Source: [plan](plan.md) and [specification](../S12-process-single-page-invoice.spec.md).
 
 New tests: Application UseCase coverage and exactly one Infrastructure Playwright rendering test. Existing regression suites remain. No new Azurite fixture, Storage adapter tests, worker tests, or E2E tests. Docker setup is last; runtime/image pinning is not required.
 
-Paths below are repository-relative. Task 10 files remain proposed.
+Paths below are repository-relative. Tasks 1-9 retain historical project paths; Task 10 uses the current Tasks module layout.
 
 ## Task 1: Add renderer test infrastructure
 
@@ -161,23 +161,23 @@ Paths below are repository-relative. Task 10 files remain proposed.
 **Description:** Package the working worker and Chromium after local implementation and regressions pass. No runtime or image-digest pinning requirement.
 
 **Acceptance criteria:**
-- [ ] Include .NET 10, compatible Chromium/native dependencies, and fallback fonts; install browsers at build time only.
-- [ ] Run non-root with sandbox enabled and private CDP; handle process startup/readiness/shutdown.
-- [ ] Smoke-check the packaged worker, Storage access, egress restrictions, and resource limits; record target-host limitations without production provisioning.
+- [x] Include .NET 10, compatible Chromium/native dependencies, and fallback fonts; install browsers at build time only.
+- [x] Run non-root with sandbox enabled and private CDP; handle process startup/readiness/shutdown.
+- [x] Smoke-check the packaged worker, Storage access, egress restrictions, and resource limits; record target-host limitations without production provisioning.
 
 **Verification:** Build/smoke-run using the configured container CLI and record commands/results. No additional automated test suite.
 
-**Dependencies:** 9. **Scope:** Medium, up to 4 files.
+**Dependencies:** 9. **Scope:** Medium, 5 files including upstream sandbox profile and shell line-ending policy.
 
-**Files:** `src/HtmlToPdf.Worker/Dockerfile`; proposed `src/HtmlToPdf.Worker/start-container.sh`; `src/HtmlToPdf.AppHost/AppHost.cs` if container wiring is needed; S12 runtime verification document.
+**Files:** [Dockerfile](../../../../src/Tasks/HtmlToPdf.Tasks.Worker/Dockerfile); [start-container.sh](../../../../src/Tasks/HtmlToPdf.Tasks.Worker/start-container.sh); [seccomp-profile.json](../../../../src/Tasks/HtmlToPdf.Tasks.Worker/seccomp-profile.json); [.gitattributes](../../../../.gitattributes); [runtime verification](../S12-runtime-verification.md). AppHost remains project-hosted.
 
 ## Final checkpoint
 
-- [ ] Agreed new tests and existing regressions pass; Docker smoke results and remaining host limitations are recorded.
-- [ ] New test scope remains Application UseCase tests plus one Infrastructure Playwright rendering test.
+- [x] Agreed new tests and existing regressions pass; Docker smoke results and remaining host limitations are recorded.
+- [x] Task 10 adds no automated tests; existing suites pass, including the single rendering test. Prior Tasks module changes already expanded integration coverage.
 - [ ] Human review before merge/deploy; neither merge nor deployment is included here.
 
 ## Unresolved questions
 
-None for the Author. Target-host sandbox/egress feasibility remains to verify during final Docker setup.
+None for this packaging task. Target-host sandbox/egress feasibility and existing renderer/formatting limitations remain documented in runtime verification.
 

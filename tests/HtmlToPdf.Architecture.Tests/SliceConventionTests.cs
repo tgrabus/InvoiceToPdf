@@ -1,35 +1,36 @@
-using HtmlToPdf.Api;
-using HtmlToPdf.Api.Common;
-using HtmlToPdf.Application;
+using HtmlToPdf.Tasks.Infrastructure.Renderer;
 using NetArchTest.Rules;
 
 namespace HtmlToPdf.Architecture.Tests;
 
+[Trait("Category", "Architecture")]
 public sealed class SliceConventionTests
 {
-    private const string ApplicationFeatures = "HtmlToPdf.Application.Features";
-    private const string ApiFeatures = "HtmlToPdf.Api.Features";
+    private const string FeaturesNamespace = "HtmlToPdf.Tasks.Features";
 
     [Fact]
-    public void GivenApplicationFeatures_WhenCheckingUseCases_ThenTheyArePublicSealedClasses()
+    public void GivenTaskFeatures_WhenCheckingUseCases_ThenTheyArePublicSealedClasses()
     {
         // Arrange (Given)
-        var useCases = Types.InAssembly(typeof(IApplicationMarker).Assembly)
-            .That().ResideInNamespaceStartingWith(ApplicationFeatures)
-            .And().HaveNameEndingWith("UseCase");
+        var useCases = typeof(DependencyInjection).Assembly.GetTypes()
+            .Where(type => type.Namespace?.StartsWith(FeaturesNamespace + ".", StringComparison.Ordinal) == true &&
+                type.Name.EndsWith("UseCase", StringComparison.Ordinal))
+            .ToArray();
 
         // Act (When)
-        var result = useCases.Should().BeClasses().And().BeSealed().And().BePublic().GetResult();
+        var violations = useCases.Where(type => !type.IsClass || !type.IsSealed || !type.IsPublic).ToArray();
 
         // Assert (Then)
-        Assert.True(result.IsSuccessful, Describe(result));
+        Assert.NotEmpty(useCases);
+        Assert.Empty(violations);
     }
 
     [Fact]
-    public void GivenApplicationAssembly_WhenCheckingNaming_ThenNoServiceOrDtoSuffixIsUsed()
+    public void GivenTaskFeatures_WhenCheckingNaming_ThenNoServiceOrDtoSuffixIsUsed()
     {
         // Arrange (Given)
-        var types = Types.InAssembly(typeof(IApplicationMarker).Assembly);
+        var types = Types.InAssembly(typeof(DependencyInjection).Assembly)
+            .That().ResideInNamespaceStartingWith(FeaturesNamespace);
 
         // Act (When)
         var result = types.Should().NotHaveNameEndingWith("Service").And().NotHaveNameEndingWith("Dto").GetResult();
@@ -39,73 +40,38 @@ public sealed class SliceConventionTests
     }
 
     [Fact]
-    public void GivenApplicationFeatures_WhenCheckingSlices_ThenNoSliceDependsOnAnotherSlice()
+    public void GivenTaskFeatures_WhenCheckingSlices_ThenNoSliceDependsOnAnotherSlice()
     {
         // Arrange (Given)
-        var assembly = typeof(IApplicationMarker).Assembly;
-
-        // Act (When)
-        var violations = FindCrossSliceViolations(assembly, ApplicationFeatures);
-
-        // Assert (Then)
-        Assert.Empty(violations);
-    }
-
-    [Fact]
-    public void GivenApiFeatures_WhenCheckingSlices_ThenNoSliceDependsOnAnotherSlice()
-    {
-        // Arrange (Given)
-        var assembly = typeof(IApiMarker).Assembly;
-
-        // Act (When)
-        var violations = FindCrossSliceViolations(assembly, ApiFeatures);
-
-        // Assert (Then)
-        Assert.Empty(violations);
-    }
-
-    [Fact]
-    public void GivenApiFeatures_WhenCheckingEndpoints_ThenEveryEndpointImplementsIEndpoint()
-    {
-        // Arrange (Given)
-        var endpoints = Types.InAssembly(typeof(IApiMarker).Assembly)
-            .That().ResideInNamespaceStartingWith(ApiFeatures)
-            .And().HaveNameEndingWith("Endpoint");
-
-        // Act (When)
-        var result = endpoints.Should().ImplementInterface(typeof(IEndpoint)).And().BeSealed().GetResult();
-
-        // Assert (Then)
-        Assert.True(result.IsSuccessful, Describe(result));
-    }
-
-    private static string[] FindCrossSliceViolations(System.Reflection.Assembly assembly, string featuresNamespace)
-    {
+        var assembly = typeof(DependencyInjection).Assembly;
         var slices = assembly.GetTypes()
             .Select(type => type.Namespace)
-            .Where(ns => ns is not null && ns.StartsWith($"{featuresNamespace}.", StringComparison.Ordinal))
-            .Select(ns => ns!.Split('.')[featuresNamespace.Count(c => c == '.') + 1])
+            .Where(ns => ns?.StartsWith(FeaturesNamespace + ".", StringComparison.Ordinal) == true)
+            .Select(ns => ns![(FeaturesNamespace.Length + 1)..].Split('.')[0])
             .Distinct()
             .ToArray();
+        Assert.NotEmpty(slices);
 
+        // Act (When)
         var violations = new List<string>();
         foreach (var slice in slices)
         {
-            var otherSlices = slices.Where(other => other != slice).Select(other => $"{featuresNamespace}.{other}.").ToArray();
+            var otherSlices = slices.Where(other => other != slice)
+                .Select(other => $"{FeaturesNamespace}.{other}").ToArray();
             if (otherSlices.Length == 0)
             {
                 continue;
             }
 
             var result = Types.InAssembly(assembly)
-                .That().ResideInNamespaceStartingWith($"{featuresNamespace}.{slice}")
+                .That().ResideInNamespaceStartingWith($"{FeaturesNamespace}.{slice}")
                 .Should().NotHaveDependencyOnAny(otherSlices)
                 .GetResult();
-
             violations.AddRange(result.FailingTypeNames ?? []);
         }
 
-        return [.. violations];
+        // Assert (Then)
+        Assert.Empty(violations);
     }
 
     private static string Describe(NetArchTest.Rules.TestResult result) =>

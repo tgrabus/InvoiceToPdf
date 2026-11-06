@@ -1,0 +1,21 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.0">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AspireUseCliBundle>false</AspireUseCliBundle>
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+    <UserSecretsId>7e1d6f42-708d-498f-845a-20a982e1e191</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Azure.AppContainers" />
+    <PackageReference Include="Aspire.Hosting.Azure.Storage" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HtmlToPdf.ServiceDefaults\HtmlToPdf.ServiceDefaults.csproj" IsAspireProjectResource="false" />
+    <ProjectReference Include="..\..\Rendering\HtmlToPdf.Renderer\HtmlToPdf.Renderer.csproj" />
+    <ProjectReference Include="..\..\Tasks\HtmlToPdf.Tasks\HtmlToPdf.Tasks.csproj" />
+  </ItemGroup>
+
+</Project>

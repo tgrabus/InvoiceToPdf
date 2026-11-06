@@ -5,8 +5,7 @@ This is HTML to PDF conversion solution written in .NET.
 Load these on demand; do not read them all upfront.
 
 - `context/prd.md` - product requirements; read for scope and goals.
-- `context/shape-notes.md` - shaping notes and early design decisions.
-- `context/tech-stack.md` - chosen technologies and versions.
+- `context/tech-stack.md` - architecture, project responsibilities, technologies, and versions; read before exploring, reviewing, or changing code.
 - `context/testing-strategy.md` - test layers, hosting and conventions; read before writing tests.
 - `context/roadmap.md` - roadmap and story ordering.
 - `context/adr/` - architecture decision records

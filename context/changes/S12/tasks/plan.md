@@ -1,6 +1,6 @@
 # Implementation plan: S12 single-page invoice processing
 
-Status: Tasks 1-9 implemented and locally verified on 2026-10-28. Docker task 10 remains. See [runtime verification](../S12-runtime-verification.md).
+Status: Tasks 1-9 implemented previously; Docker Task 10 implemented and locally smoke-verified on 2026-11-03. See [runtime verification](../S12-runtime-verification.md) for commands, evidence, and existing limitations. The Docker image requires the documented seccomp profile and runtime network/resource settings.
 
 ## Scope
 
@@ -105,4 +105,4 @@ MTP/xUnit runner compatibility was confirmed during initial planning; this was n
 
 ## Unresolved questions
 
-None for the Author. Target-host sandbox/egress feasibility remains to verify during final Docker setup.
+None for this packaging task. Local Docker Desktop sandbox/egress checks passed. Production target-host feasibility remains unverified; see runtime verification.

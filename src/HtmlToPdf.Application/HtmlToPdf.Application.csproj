@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\HtmlToPdf.Domain\HtmlToPdf.Domain.csproj" />
-  </ItemGroup>
-
-</Project>

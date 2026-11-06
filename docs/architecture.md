@@ -22,10 +22,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    API[API] --> Registry[(Tasks)]
-    Dispatcher[Dispatcher within API] -->|Discover and reconcile| Registry
+    subgraph TasksHost[Tasks host - one deployable]
+        API[API]
+        Dispatcher[Dispatcher within API]
+        Worker[Background worker]
+    end
+    API --> Registry[(Tasks)]
+    Dispatcher -->|Discover and reconcile| Registry
     Dispatcher --> Queue[(pdf-tasks)]
-    Queue --> Worker[Worker and Chromium]
+    Queue --> Worker
+    Worker -->|HTML over HTTP| Renderer[Renderer and Chromium]
     Worker --> Registry
     API -->|Store accepted HTML| Inputs[(inputs)]
     Worker -->|Read HTML by task ID| Inputs
@@ -41,7 +47,8 @@ flowchart LR
 | Recoverable dispatcher     | Finds durable tasks awaiting dispatch and publishes them to the queue, repairing interrupted delivery.                |
 | Task queue                 | Buffers work for workers and supports redelivery; the registry tracks logical tasks and processing attempts.           |
 | Private HTML input storage | Keeps each accepted input available to workers across API restarts and processing retries.                             |
-| Worker/local Chromium      | Claims tasks, loads submitted HTML, renders PDFs, uploads results, records outcomes, and deletes input after terminal state is durable. |
+| Worker                     | Claims tasks, loads submitted HTML, calls the renderer over HTTP (bounded transient retries), uploads results, records outcomes, and deletes input after terminal state is durable. |
+| Renderer                   | Stateless, integration-free container (API plus local Chromium) that turns supplied HTML into a PDF. No storage, queue, identity or authentication configuration; worker authentication is deferred (temporary NFR-001 exception). See [runtime guide](s15-renderer-runtime.md). |
 | PDF storage                | Stores generated PDFs with anonymous access disabled and retains each PDF for 7 days after the test ends.           |
 | Public GitHub evidence     | Holds source code and sanitized benchmark evidence for the case study, separate from private runtime data.             |
 
@@ -50,16 +57,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Author[Author] -->|HTTPS| API
+    Author[Author] -->|HTTPS| Tasks
     subgraph Azure[Poland Central resource group]
         subgraph Environment[Container Apps - Consumption]
-            API[API - HTTPS, scale to zero]
-            Worker[Worker - queue scale, 0 to 1]
+            Tasks[Tasks - API and background worker]
+            Renderer[Renderer and Chromium - internal HTTP]
         end
         Storage[GPv2 - Blob Queue Tables]
         Support[ACR Log Analytics]
-        API -->|Managed identity| Storage
-        Worker -->|Managed identity| Storage
+        Tasks -->|Managed identity| Storage
+        Tasks -->|HTML over HTTP| Renderer
         Storage -->|Diagnostics| Logs[Log Analytics]
         Support -.- Environment
     end
@@ -73,9 +80,9 @@ One new resource group groups the resources in `polandcentral` for lifecycle man
 
 | Resource | Purpose | Essential settings |
 | --- | --- | --- |
-| Container Apps environment | Shared hosting boundary for the API and rendering workers. | Workload profiles; Consumption only |
-| API Container App | Accepts tasks, reports status, serves PDFs, and dispatches durable work to the queue. | Linux `amd64`; external HTTPS ingress; scale to zero; managed identity |
-| Worker Container App | Consumes queued tasks and renders PDFs using a local Chromium process. | Linux `amd64`; queue-based scaling from zero; maximum one replica; no ingress |
+| Container Apps environment | Shared hosting boundary for the Tasks host and renderer. | Workload profiles; Consumption only |
+| Tasks Container App (target, not provisioned) | Hosts API and background worker together: accepts tasks, reports status, serves PDFs, dispatches and consumes queued work, calls the renderer, and records outcomes. | Linux `amd64`; external HTTPS ingress; managed identity; shared replica lifecycle; HTTP and queue scaling must both be configured before enabling scale to zero |
+| Renderer Container App (target, not provisioned) | Converts HTML to PDF with local Chromium (sandbox disabled). Disposable Dynamic Sessions are future scope. | Linux `amd64`; internal ingress only; no storage identity or credentials |
 
 ### Storage
 
@@ -91,9 +98,8 @@ One new resource group groups the resources in `polandcentral` for lifecycle man
 
 | Resource | Purpose | Essential settings |
 | --- | --- | --- |
-| Container Registry | Stores the API and worker container images for deployment. | Basic; RBAC-only mode; admin account disabled |
-| API managed identity | Authenticates the API to Azure services without connection-string credentials. | One user-assigned identity; API-specific permissions |
-| Worker managed identity | Authenticates workers to Azure services independently of the API. | One user-assigned identity; worker-specific permissions |
+| Container Registry | Stores the Tasks and renderer container images for deployment. | Basic; RBAC-only mode; admin account disabled |
+| Tasks managed identity | Authenticates the combined API and worker host to Azure services without connection-string credentials. | One user-assigned identity; permissions required by both API and worker |
 | Log Analytics workspace | Collects application and platform logs for troubleshooting. | `PerGB2018`; 30-day retention |
 | Azure Monitor diagnostic settings | Route Storage data-plane logs to Log Analytics. | Resource-scoped diagnostic settings |
 | RBAC role assignments | Grant identities and deployers only the access their responsibilities require. | Scoped runtime data-plane and deployment roles |
