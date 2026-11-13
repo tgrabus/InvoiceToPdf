@@ -18,6 +18,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Tasks\HtmlToPdf.Tasks\HtmlToPdf.Tasks.csproj" />
+    <ProjectReference Include="..\..\src\Rendering\HtmlToPdf.Renderer\HtmlToPdf.Renderer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
