@@ -6,6 +6,7 @@ using HtmlToPdf.Tasks.Tests.Shared.Fakes;
 namespace HtmlToPdf.Tasks.Tests.Features.SubmitTask;
 
 [Trait("Category", "Unit")]
+[Trait("Category", "Acceptance")]
 public sealed partial class SubmitTaskAcceptanceTests
 {
     private static readonly DateTimeOffset AcceptedAt =

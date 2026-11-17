@@ -6,6 +6,7 @@ using HtmlToPdf.Tasks.Domain;
 namespace HtmlToPdf.Tasks.Tests.Features.GetTaskStatus;
 
 [Trait("Category", "Unit")]
+[Trait("Category", "Acceptance")]
 public sealed class GetTaskStatusUseCaseTests
 {
     public static TheoryData<HtmlToPdfTaskStatus, string> RecordedStatuses =>

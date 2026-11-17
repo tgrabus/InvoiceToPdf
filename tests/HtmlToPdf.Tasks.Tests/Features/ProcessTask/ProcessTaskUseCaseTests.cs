@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace HtmlToPdf.Tasks.Tests.Features.ProcessTask;
 
 [Trait("Category", "Unit")]
+[Trait("Category", "Acceptance")]
 public sealed class ProcessTaskUseCaseTests
 {
     private static readonly DateTimeOffset AcceptedAt = new(2026, 10, 28, 12, 0, 0, TimeSpan.Zero);
