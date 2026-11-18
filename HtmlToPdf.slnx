@@ -21,10 +21,10 @@
     <Project Path="src/Rendering/HtmlToPdf.Renderer/HtmlToPdf.Renderer.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/HtmlToPdf.Tasks.Tests/HtmlToPdf.Tasks.Tests.csproj" />
+    <Project Path="tests/HtmlToPdf.Tasks.UnitTests/HtmlToPdf.Tasks.UnitTests.csproj" />
     <Project Path="tests/HtmlToPdf.Tasks.IntegrationTests/HtmlToPdf.Tasks.IntegrationTests.csproj" />
     <Project Path="tests/HtmlToPdf.Renderer.IntegrationTests/HtmlToPdf.Renderer.IntegrationTests.csproj" />
-    <Project Path="tests/HtmlToPdf.E2E.Tests/HtmlToPdf.E2E.Tests.csproj" />
-    <Project Path="tests/HtmlToPdf.Architecture.Tests/HtmlToPdf.Architecture.Tests.csproj" />
+    <Project Path="tests/HtmlToPdf.E2E.IntegrationTests/HtmlToPdf.E2E.IntegrationTests.csproj" />
+    <Project Path="tests/HtmlToPdf.Architecture.IntegrationTests/HtmlToPdf.Architecture.IntegrationTests.csproj" />
   </Folder>
 </Solution>

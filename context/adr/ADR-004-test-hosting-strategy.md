@@ -23,8 +23,8 @@ ms.topic: concept
 
 ## Decision outcome
 
-* Use `WebApplicationFactory<Program>` with real application and infrastructure registrations in `HtmlToPdf.Api.Tests`.
-* Use `Aspire.Hosting.Testing` in `HtmlToPdf.E2E.Tests` for the full journey. Do not replace dependencies with mocks in those tests.
+* Use `WebApplicationFactory<Program>` with real application and infrastructure registrations.
+* Use `Aspire.Hosting.Testing` for the full journey. Do not replace dependencies with mocks in those tests.
 
 ## Consequences
 
