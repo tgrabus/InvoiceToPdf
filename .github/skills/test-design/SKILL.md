@@ -1,5 +1,5 @@
 ---
-name: test-design-mandates
+name: test-design
 description: Use when planning which tests an approved set of examples actually needs before any code is written — where each test enters and what it observes, whether a rule those examples already cover deserves a test of its own, and whether a scenario reads in business terms and ends in an outcome a user could observe.
 ---
 
