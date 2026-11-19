@@ -7,12 +7,12 @@ description: Test boundaries for the combined Tasks host, renderer, and vertical
 
 | Project | Coverage |
 | --- | --- |
-| [HtmlToPdf.Tasks.Tests](../tests/HtmlToPdf.Tasks.Tests) | Unit tests for Tasks features. No Docker or Chromium. |
+| [HtmlToPdf.Tasks.UnitTests](../tests/HtmlToPdf.Tasks.UnitTests) | Unit tests for Tasks features. No Docker or Chromium. |
 | [HtmlToPdf.Tasks.IntegrationTests](../tests/HtmlToPdf.Tasks.IntegrationTests) | Tasks host: API, worker, infrastructure. Azurite and a fake `IPdfRenderer`; no real Renderer, no Chromium. |
-| [HtmlToPdf.Renderer.Tests](../tests/HtmlToPdf.Renderer.Tests) | Unit tests for Renderer features and the Playwright adapter. No Chromium. |
+| HtmlToPdf.Renderer.UnitTests (planned) | Unit tests for Renderer features and the Playwright adapter. No Chromium. |
 | [HtmlToPdf.Renderer.IntegrationTests](../tests/HtmlToPdf.Renderer.IntegrationTests) | Renderer HTTP contract with real Chromium. |
-| [HtmlToPdf.E2E.Tests](../tests/HtmlToPdf.E2E.Tests) | Full journey through the Aspire AppHost: Azurite, renderer container, Tasks service, real JWT. |
-| [HtmlToPdf.Architecture.Tests](../tests/HtmlToPdf.Architecture.Tests) | Namespace boundaries, feature isolation, single Tasks project, renderer independence, allowed project references. |
+| [HtmlToPdf.E2E.IntegrationTests](../tests/HtmlToPdf.E2E.IntegrationTests) | Full journey through the Aspire AppHost: Azurite, renderer container, Tasks service, real JWT. |
+| [HtmlToPdf.Architecture.IntegrationTests](../tests/HtmlToPdf.Architecture.IntegrationTests) | Namespace boundaries, feature isolation, single Tasks project, renderer independence, allowed project references. |
 
 ## Layout
 
