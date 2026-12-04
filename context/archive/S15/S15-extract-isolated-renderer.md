@@ -1,8 +1,8 @@
 ---
 title: S15 - Refactor S12 to use an isolated rendering API
 identifier: S15
-description: Extract the implemented S12 renderer into a separate rendering API and Chromium container under ADR-007.
-status: Draft
+description: Extract the implemented S12 renderer into a separate rendering API and Chromium container under ADR-004.
+status: Done
 type: refactor
 priority: P1
 depends_on:
@@ -11,7 +11,7 @@ depends_on:
 
 ## Outcome
 
-Refactor the implemented [S12 processing flow](../S12/S12-process-single-page-invoice.md) to adopt [ADR-007](../../adr/ADR-007-colocate-renderer-api-and-chromium.md). A separate container owns the rendering API, Playwright, and Chromium. The storage worker sends accepted HTML and rendering options over HTTP and receives PDF bytes. S12 remains completed under its original architecture; this story owns the architectural transition.
+Refactor the implemented [S12 processing flow](../S12/S12-process-single-page-invoice.md) to adopt [ADR-004](../../adr/ADR-004-colocate-renderer-api-and-chromium.md). A separate container owns the rendering API, Playwright, and Chromium. The storage worker sends accepted HTML and rendering options over HTTP and receives PDF bytes. S12 remains completed under its original architecture; this story owns the architectural transition.
 
 ## Acceptance Criteria
 
@@ -36,5 +36,5 @@ Refactor the implemented [S12 processing flow](../S12/S12-process-single-page-in
 
 * S04 retry policy, attempt exhaustion, terminal failures, and crash recovery. S04 follows this refactor and must cover the HTTP boundary.
 * S13 PDF download, S06 retention, benchmark tooling, CI/CD, and production provisioning.
-* Selecting a renderer pool size, retention period, customer allocation policy, or persistent versus disposable per-document lifecycle. ADR-007 leaves these decisions open.
+* Selecting a renderer pool size, retention period, customer allocation policy, or persistent versus disposable per-document lifecycle. ADR-004 leaves these decisions open.
 * Performance improvement claims. Measure HTML/PDF transfer overhead in later benchmarks.

@@ -28,5 +28,10 @@ public sealed class BrowserStartup(
         return Task.CompletedTask;
     }
 
-    private void OnDisconnected(object? sender, IBrowser browser) => applicationLifetime.StopApplication();
+    private void OnDisconnected(object? sender, IBrowser browser)
+    {
+        // A browser crash must stop the container with a failure exit code.
+        Environment.ExitCode = 1;
+        applicationLifetime.StopApplication();
+    }
 }

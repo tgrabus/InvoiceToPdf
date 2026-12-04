@@ -71,8 +71,8 @@ Orphaned HTML from failed submission is handled as implementation hygiene within
 
 ## Technical Notes
 
-* ADR-005: the accepted HTML is one blob named by task ID in the private `inputs` container.
-* ADR-006: the raw `text/html` body streams to the blob without buffering. The size limit is enforced while reading, and the blob is committed only on success.
+* ADR-003: the accepted HTML is one blob named by task ID in the private `inputs` container.
+* ADR-003: the raw `text/html` body streams to the blob without buffering. The size limit is enforced while reading, and the blob is committed only on success.
 * The pending task record lives in Table Storage. Initial handover to the `pdf-tasks` queue must succeed before S01 reports acceptance; S04 covers interrupted-work recovery. The plan must reconcile the recoverable dispatcher with this acceptance boundary.
 * Roadmap RQ-01 was resolved on 2026-10-21 in favor of the literal FR-001/FR-003 requirement: processing handover must succeed before acceptance.
 * Write order begins with blob, then task record, followed by processing handover before acceptance. Define failure handling and orphan cleanup in this plan; roadmap RQ-02 classifies cleanup as implementation hygiene within existing work.

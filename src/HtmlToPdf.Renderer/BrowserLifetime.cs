@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 
 namespace HtmlToPdf.Renderer;
 
-public sealed class BrowserLifetime(IHostEnvironment environment) : IAsyncDisposable
+public sealed class BrowserLifetime : IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IPlaywright? _playwright;
@@ -21,13 +21,11 @@ public sealed class BrowserLifetime(IHostEnvironment environment) : IAsyncDispos
             }
 
             _playwright = await Playwright.CreateAsync();
-            _browser = environment.IsDevelopment() || environment.IsEnvironment("Testing")
-                ? await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
-                {
-                    Headless = true,
-                    ChromiumSandbox = false
-                })
-                : await _playwright.Chromium.ConnectOverCDPAsync("http://127.0.0.1:9222");
+            _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+            {
+                Headless = true,
+                ChromiumSandbox = false
+            });
             return _browser;
         }
         finally

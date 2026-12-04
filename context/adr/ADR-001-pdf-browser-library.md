@@ -9,11 +9,6 @@ ms.topic: concept
 
 * Accepted on 2026-10-06 by the author.
 
-## Context and decision drivers
-
-* The initial .NET implementation targets Chromium PDF generation for two fixed invoice profiles and benchmark batches with one and three workers.
-* Prioritize delivery within five after-hours weeks, .NET maintainability, and reproducible container provisioning.
-
 ## Considered options
 
 * `Microsoft.Playwright`: official .NET binding with documented version-linked browser provisioning.
@@ -22,15 +17,13 @@ ms.topic: concept
 
 ## Decision outcome
 
-* Choose `Microsoft.Playwright` with local headless Chromium per .NET worker container for its official binding and documented provisioning workflow.
-* Keep browser-specific code inside worker rendering; API, task state, and queue contracts remain library-independent.
+* Choose `Microsoft.Playwright` with local headless Chromium for its official binding and documented provisioning workflow.
+* Keep browser-specific code inside the renderer; API, task state, and queue contracts remain library-independent.
 * No dual renderer or automatic fallback in MVP; reconsider PuppeteerSharp for proven expertise, required capability, or a Playwright-specific deployment blocker.
 
 ## Consequences
 
-* Reuse one browser per worker with fresh, disposed task contexts, bounded concurrency, and render timeouts; durable recovery remains application-owned.
-* Package local templates, fonts, and images; pin the library, matching Chromium, and image digest, with no runtime browser downloads.
-* Accept driver packaging and process-lifecycle overhead; no throughput, resource, cost, or identical-output advantage over PuppeteerSharp is established.
+* Reuse one browser per renderer with fresh, disposed contexts, bounded concurrency, and render timeouts; durable recovery remains application-owned.
 * Browser sandbox or privilege exceptions require an explicit security decision.
 
 ## References

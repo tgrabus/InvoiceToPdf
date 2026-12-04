@@ -7,7 +7,7 @@ description: Proposed worker flow through an isolated rendering API to a durably
 
 This diagram describes the proposed processing flow for
 [S15](S15-extract-isolated-renderer.md) under
-[ADR-007](../../adr/ADR-007-colocate-renderer-api-and-chromium.md). It adapts the
+[ADR-004](../../adr/ADR-004-colocate-renderer-api-and-chromium.md). It adapts the
 [S12 sequence](../S12/S12-process-single-page-invoice.sequence.md) to the new
 rendering boundary. It starts with an accepted task: its status is Pending,
 its HTML is durably stored, and its task ID is queued.
