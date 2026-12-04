@@ -14,8 +14,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="..\..\src\Rendering\HtmlToPdf.Renderer\HtmlToPdf.Renderer.csproj" />
-    <ProjectReference Include="..\..\src\Tasks\HtmlToPdf.Tasks\HtmlToPdf.Tasks.csproj" />
+    <ProjectReference Include="..\..\src\HtmlToPdf.Tasks\HtmlToPdf.Tasks.csproj" />
     <Using Include="Xunit" />
     <Content Include="..\..\samples\invoice.html">
       <Link>TestData\invoice.html</Link>

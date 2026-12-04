@@ -28,7 +28,7 @@ Use this as the input to the implementation plan.
 | Layer | `Application`, `Domain`, `Infrastructure`, `API` | Clean Architecture layer this test targets |
 | Double Type | `InMemory{Interface}`, `None`, `Testcontainers`, `Fake{External}`, `WebApplicationFactory` | The test double strategy |
 | Walking Skeleton | `✅` or blank | Whether this scenario is a walking skeleton (@smoke) |
-| Strategy | `A`, `B`, `C`, `D`, or `—` | Walking Skeleton strategy (see test-design-mandates skill) |
+| Strategy | `A`, `B`, `C`, `D`, or `—` | Walking Skeleton strategy (see `walking-skeleton-strategy.md`) |
 | Priority | `P1`, `P2`, `P3` | Implementation order |
 
 ---

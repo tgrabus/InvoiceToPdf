@@ -2,7 +2,7 @@
 
 ## Architecture
 
-The solution uses vertical slices architecture.
+The solution uses vertical slices architecture in `HtmlToPdf.Tasks/`. `HtmlToPdf.Renderer/` is a flat technical service, per `ADR-008-rendering-technical-module-html-only.md`.
 
 ### Modules and hosts
 

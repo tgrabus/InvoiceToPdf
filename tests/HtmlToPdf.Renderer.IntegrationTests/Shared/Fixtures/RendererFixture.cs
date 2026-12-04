@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace HtmlToPdf.Renderer.IntegrationTests.Shared.Fixtures;
 
-public sealed class RendererFixture : WebApplicationFactory<IRendererMarker>, IAsyncLifetime
+public sealed class RendererFixture : WebApplicationFactory<PdfRenderer>, IAsyncLifetime
 {
     public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 

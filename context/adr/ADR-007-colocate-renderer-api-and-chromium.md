@@ -12,7 +12,7 @@ ms.topic: concept
 
 ## Context and decision drivers
 
-* The current worker owns queue consumption, task updates, HTML reads, PDF writes, and rendering. Its container starts Chromium and connects through loopback CDP. See the [processing use case](../../src/Tasks/HtmlToPdf.Tasks/Features/ProcessTask/ProcessTaskUseCase.cs), [browser lifetime](../../src/Tasks/HtmlToPdf.Tasks/Infrastructure/Pdf/BrowserLifetime.cs), and [container entry point](../../src/Tasks/HtmlToPdf.Tasks.Worker/start-container.sh).
+* The current worker owns queue consumption, task updates, HTML reads, PDF writes, and rendering. Its container starts Chromium and connects through loopback CDP. See the [processing use case](../../src/HtmlToPdf.Tasks/Features/ProcessTask/ProcessTaskUseCase.cs), [browser lifetime](../../src/HtmlToPdf.Tasks/Infrastructure/Pdf/BrowserLifetime.cs), and [container entry point](../../src/Tasks/HtmlToPdf.Tasks.Worker/start-container.sh).
 * The target remains Azure Container Apps (ACA). The author reports that the tested ACA configuration cannot run Chromium with its sandbox enabled. Separating rendering from storage access reduces the impact of a browser compromise; local CDP alone provides no security isolation.
 * Keep browser discovery simple while allowing rendering environments to scale or be replaced independently of storage processing.
 * The [S12 specification](../changes/S12/S12-process-single-page-invoice.spec.md) records the earlier worker/Chromium boundary and sandbox-enabled requirements. This ADR records the new packaging decision; it does not claim the existing implementation has adopted it or that production security controls have been verified.

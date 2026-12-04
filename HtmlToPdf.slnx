@@ -9,22 +9,18 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
   </Folder>
-  <Folder Name="/src/" />
-  <Folder Name="/src/Tasks/">
-    <Project Path="src/Tasks/HtmlToPdf.Tasks/HtmlToPdf.Tasks.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/HtmlToPdf.Tasks/HtmlToPdf.Tasks.csproj" />
+    <Project Path="src/HtmlToPdf.Renderer/HtmlToPdf.Renderer.csproj" />
   </Folder>
   <Folder Name="/src/Aspire/">
     <Project Path="src/Hosting/HtmlToPdf.AppHost/HtmlToPdf.AppHost.csproj" />
     <Project Path="src/Hosting/HtmlToPdf.ServiceDefaults/HtmlToPdf.ServiceDefaults.csproj" />
-  </Folder>
-  <Folder Name="/src/Rendering/">
-    <Project Path="src/Rendering/HtmlToPdf.Renderer/HtmlToPdf.Renderer.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HtmlToPdf.Tasks.UnitTests/HtmlToPdf.Tasks.UnitTests.csproj" />
     <Project Path="tests/HtmlToPdf.Tasks.IntegrationTests/HtmlToPdf.Tasks.IntegrationTests.csproj" />
     <Project Path="tests/HtmlToPdf.Renderer.IntegrationTests/HtmlToPdf.Renderer.IntegrationTests.csproj" />
     <Project Path="tests/HtmlToPdf.E2E.IntegrationTests/HtmlToPdf.E2E.IntegrationTests.csproj" />
-    <Project Path="tests/HtmlToPdf.Architecture.IntegrationTests/HtmlToPdf.Architecture.IntegrationTests.csproj" />
   </Folder>
 </Solution>

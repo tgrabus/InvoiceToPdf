@@ -68,16 +68,6 @@ Outcome (Then)  → observable business result (not internal state)
 - **Gate (a) — Branch unreachable via AC.** A behavioral branch of the function exists but no realistic acceptance scenario can trigger it (defensive case, exhaustive-enum fallback, technical guard). The AC physically CANNOT observe it.
 - **Gate (b) — Combinatorial economy.** Covering the input grid through AC alone would explode the Gherkin scenario count (indicative threshold: > 10–15 scenarios for a single rule). Keep 3–5 representative business AC (happy path + key rejections + critical boundaries) and delegate combinatorial sweep to a parameterized domain test (`[Theory]`, `@ParameterizedTest`, table-driven).
 
-**No gate opens → REJECT extraction.** Record in the test plan: `M4 negative — saturated by AC`.
-
-**Process for each candidate pure function P:**
-1. Enumerate `B(P)` — distinct behavioral branches of P.
-2. Enumerate `A(P)` — branches reached by planned AC scenarios.
-3. If `A(P) == B(P)` AND combinatorial size ≤ 10–15 → **forbidden to extract**, log `M4 negative — saturated by AC`.
-4. Otherwise, name which gate opens and record the corresponding `Extraction Reason` code.
-
-**Counter-example (STORY-41 contrefactual):** `Vehicle.MinimumAge()` has `B(P) = {21, 16}`. Five planned AC reach both outputs, so `A(P) == B(P)`. Combinatorial size = 3 cases, well under threshold. **Both gates closed → no domain test.** The 5 AC do all the work; if `MinimumAge()` breaks, all 5 turn red — that is the intended business signal.
-
 ---
 
 ## Coverage Matrix
