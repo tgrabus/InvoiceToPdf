@@ -88,7 +88,7 @@ Place feature tests under `Features/<Feature>/`, adapter and host tests under `I
 
 | Boundary | Test type | Category | Entry point | Doubles | Target speed | When to write |
 |---|---|---|---|---|---|---|
-| **SharedKernel** | None | — | — | — | — | Never (interfaces + base classes, no logic) |
+| **Shared** | None | — | — | — | — | Never (interfaces + base classes, no logic) |
 | **Domain** | Pure unit (rare) | `Unit` | Policy / Domain Service / Specification | None (real objects) | <10 ms | Only for extracted complex rules |
 | **Application** | Acceptance (sociable) | `Unit`, `Acceptance` | Command / Query handler or UseCase | Mocks on output gateways, hand-written in-memory fakes for stateful reuse | <100 ms | **Default** — one per Gherkin scenario |
 | **Infrastructure** | Integration | `Integration` | Gateway adapter (repository, read service, message handler) | Real I/O via containers (DB, broker); external APIs via HTTP / contract mock server | 1-5 s | One per adapter contract |
