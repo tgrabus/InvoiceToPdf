@@ -1,38 +1,60 @@
----
-title: "ADR: Stream submitted HTML into Azure Blob Storage"
-description: Micro MADR for where accepted HTML input is persisted and how it is ingested between API acceptance and worker rendering.
-ms.date: 2026-12-04
-ms.topic: concept
----
+# ADR-003: Stream submitted HTML into Azure Blob Storage
 
 ## Status
 
-* Accepted on 2026-10-15 by the author.
+Accepted
 
-## Context and decision drivers
+## Date
 
-* The API and worker are separate processes, so the HTML must be readable by the worker across API restarts and processing retries.
-* A 1 MB request materialized as a string or byte array creates a large allocation that remains live while the request is processed. At high request rates, this risks out-of-memory failures.
+2026-10-15
 
-## Considered options
+## Context
 
-* Store the HTML as one blob per task in a blob container `inputs`.
-* Embed the HTML in the task record (Table Storage). Property and entity size limits are too small for 1 MB.
-* Embed the HTML in the queue message. The 64 KB message limit is too small.
-* Pass the HTML from the API to the worker over HTTP. This couples the two and loses durability on API restart.
-* Use a database. It adds a service with no benefit for write-once, read-once documents.
-* For ingestion: stream the raw request body to a block blob, buffer the body as a string with a smaller limit, or buffer to a temporary file and then upload.
+- The API and worker are separate processes, so the HTML must be readable by the worker across API restarts and processing retries.
+- A 1 MB request materialized as a string or byte array creates a large allocation that stays live while the request is processed. At high request rates, this risks out-of-memory failures.
 
-## Decision outcome
+## Decision
 
-* Store each accepted HTML document as one blob named by task ID in the private `inputs` container.
-* Accept the HTML as a raw `text/html` request body and stream it directly to a block blob without buffering it in memory.
-* Enforce the 1 MB limit while reading, and commit the blob only on success, so rejected or aborted uploads leave nothing behind.
-* Bound concurrent submissions and return `429` or `503` when the limit is exceeded.
+Store each accepted HTML document as one blob named by task ID in the private container.
+
+- Accept the HTML as a raw `text/html` request body and stream it directly to a block blob without buffering it in memory.
+- Enforce the 1 MB limit while reading, and commit the blob only on success, so rejected or aborted uploads leave nothing behind.
+
+## Alternatives Considered
+
+### Embed the HTML in the task record (Table Storage)
+
+- Pros: No extra storage resource.
+- Cons: Property and entity size limits are too small for 1 MB.
+- Rejected: Cannot hold the maximum input size.
+
+### Embed the HTML in the queue message
+
+- Pros: No extra storage resource.
+- Cons: The 64 KB message limit is too small.
+- Rejected: Cannot hold the maximum input size.
+
+### Pass the HTML from the API to the worker over HTTP
+
+- Pros: No storage hop.
+- Cons: Couples the API and worker. Loses durability on API restart.
+- Rejected: Fails the restart and retry requirement.
+
+### Use a database
+
+- Pros: Durable.
+- Cons: Adds a service with no benefit for write-once, read-once documents.
+- Rejected: Extra service without benefit.
+
+### Buffer the body before upload
+
+- Pros: Simpler to read the body.
+- Cons: Buffering as a string needs a smaller limit. Buffering to a temporary file adds a second copy and a local disk dependency.
+- Rejected: Streaming to a block blob avoids per-request memory growth.
 
 ## Consequences
 
-* The 1 MB limit comes from API validation, not from queue or table limits.
-* API memory per request does not depend on body size.
-* A committed blob becomes orphaned if the API fails before the task record is stored, so orphan cleanup is required.
-* Streaming does not remove bandwidth or Storage throughput limits; set capacity from load tests.
+- The 1 MB limit comes from API validation, not from queue or table limits.
+- API memory per request does not depend on body size.
+- A committed blob becomes orphaned if the API fails before the task record is stored, so orphan cleanup is required.
+- Streaming does not remove bandwidth or Storage throughput limits. Set capacity from load tests.
