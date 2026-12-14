@@ -7,7 +7,7 @@ description: Use when a change looks finished and is about to be committed, or a
 
 ## Overview
 
-13 self-discipline checkpoints for the `software-engineer`.
+12 self-discipline checkpoints for the `software-engineer`.
 Run before every commit.
 
 **What this skill is NOT:** a review contract. The reviewer does not read
@@ -17,21 +17,15 @@ this skill. It audits artifacts independently through its own gates.
 
 Execute in order. Each checkpoint must pass before proceeding.
 
-### C1 — Acceptance tests pass
+### C1 — Unit tests pass
 
 ```bash
-dotnet test --filter "Category=Acceptance"
-```
-
-### C2 — All unit tests pass
-
-```bash
-dotnet test --filter "Category=Unit"
+dotnet test --project tests/HtmlToPdf.Tasks.UnitTests
 ```
 
 Zero red tests. Zero ignored tests.
 
-### C3 — Build passes
+### C2 — Build passes
 
 ```bash
 dotnet build
@@ -39,18 +33,18 @@ dotnet build
 
 All projects compile without warnings.
 
-### C4 — Static analysis passes
+### C3 — Static analysis passes
 
 Verify that the linter/analyzer reports no new findings.
 
-### C5 — No skipped tests or placeholder assertions
+### C4 — No skipped tests or placeholder assertions
 
 No `Skip =`, `#if false`, commented-out tests, `Assert.Fail()`, `Assert.True(false)`
 or `throw new NotImplementedException()` in tests or production code.
 Skipped tests and placeholder assertions are both theater —
 they pass the build but assert nothing.
 
-### C6 — No mocks in Domain/Application
+### C5 — No mocks in Domain/Application
 
 In this solution, `Features/<Feature>` use cases are the Application layer.
 
@@ -59,12 +53,12 @@ Check UnitTest files:
   on a Domain or Application type.
 - Mocks allowed ONLY on output gateways (repositories, external services).
 
-### C7 — Business language verified
+### C6 — Business language verified
 
 Test names, variables and assertions use terms from `context/prd.md`.
 Test names follow Given-When-Then. No `test1`, `data`, `ProcessData`.
 
-### C8 — Conventional commit format
+### C7 — Conventional commit format
 
 Use `git commit -s` with `type(feature): subject`, e.g.
 `test(loyalty-discount): cover expired membership`. For a known issue, end the
@@ -72,30 +66,30 @@ body with `Refs: #N` for intermediate work or `Closes #N` (no colon) only when t
 issue is genuinely finished and all required gates pass. Omit the issue line
 when unknown.
 
-### C9 — Object Calisthenics on Domain
+### C8 — Object Calisthenics on Domain
 
 Verify the 9 rules (see [references/object-calisthenics.md](references/object-calisthenics.md)).
 Applicable to Domain code only.
 
-### C10 — Parametrize Variations
+### C9 — Parametrize Variations
 
 Multiple input variants for the same behavior MUST be a single parameterized test
 (`[Theory]/[InlineData]` in .NET, `@ParameterizedTest` in Java, `pytest.mark.parametrize` in Python),
 not duplicated test methods. One test method per behavior, one row per case.
 
-### C11 — Integration tests pass
+### C10 — Integration tests pass
 
 ```bash
 dotnet test --filter "Category=Integration"
 ```
 
-### C12 — Architecture tests pass
+### C11 — Architecture tests pass
 
 ```bash
 dotnet test --filter "Category=Architecture"
 ```
 
-### C13 — No test weakening
+### C12 — No test weakening
 
 Review the diff for removed or weakened assertions. Change an assertion only when the required behavior changed; add coverage for the new behavior and explain the change in the story or commit.
 
@@ -103,9 +97,9 @@ Review the diff for removed or weakened assertions. Change an assertion only whe
 
 | Moment | Checkpoints |
 | --- | --- |
-| A test turns green | C3 |
-| Before commit | C1–C13 |
-| Documentation-only change | C8 |
+| A test turns green | C2 |
+| Before commit | C1–C12 |
+| Documentation-only change | C7 |
 
 ## On Failure
 

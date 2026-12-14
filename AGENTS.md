@@ -6,6 +6,7 @@ Load these on demand; do not read them all upfront.
 
 - `context/prd.md` - product requirements; read for scope and goals.
 - `context/tech-stack.md` - architecture, project responsibilities, technologies, and versions; read before exploring, reviewing, or changing code.
+- [Testing strategy](context/testing-strategy.md) - test boundaries, doubles, wiring, and repository conventions; read when planning, writing, or reviewing tests.
 - `context/roadmap.md` - roadmap and story ordering.
 - `context/adr/` - architecture decision records
 - `context/changes/Sxx/` - one story file per roadmap story;
