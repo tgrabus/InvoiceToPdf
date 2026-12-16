@@ -11,10 +11,10 @@ var inputs = storage.AddBlobContainer(StorageConnectionNames.HtmlContainer);
 var queue = storage.AddQueue(StorageConnectionNames.TaskQueue);
 var taskTable = storage.AddTables(StorageConnectionNames.TaskTable);
 
-var renderer = builder.AddProject<Projects.HtmlToPdf_Renderer>("renderer")
+var renderer = builder.AddDotnetProject("renderer", "../../HtmlToPdf.Renderer/HtmlToPdf.Renderer.csproj")
     .WithHttpHealthCheck("/ready");
 
-var tasks = builder.AddProject<Projects.HtmlToPdf_Tasks>("tasks-service")
+var tasks = builder.AddDotnetProject("tasks-service", "../../HtmlToPdf.Tasks/HtmlToPdf.Tasks.csproj")
     .WithReference(pdfs)
     .WithReference(inputs)
     .WithReference(queue)
