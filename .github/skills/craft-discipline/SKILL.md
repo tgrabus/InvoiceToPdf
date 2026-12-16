@@ -19,16 +19,16 @@ Execute in order. Each checkpoint must pass before proceeding.
 
 ### C1 — Unit tests pass
 
-```bash
-dotnet test --project tests/HtmlToPdf.Tasks.UnitTests
+```powershell
+.\tools\checks\unit-tests.ps1
 ```
 
-Zero red tests. Zero ignored tests.
+Zero red tests. Zero ignored tests. Exit code 8 means a test project has no matching tests.
 
 ### C2 — Build passes
 
-```bash
-dotnet build
+```powershell
+.\tools\checks\build.ps1
 ```
 
 All projects compile without warnings.
@@ -100,6 +100,10 @@ Review the diff for removed or weakened assertions. Change an assertion only whe
 | A test turns green | C2 |
 | Before commit | C1–C12 |
 | Documentation-only change | C7 |
+
+Run `.\tools\verify.ps1` from PowerShell to run both checks. The Copilot Stop hook calls the
+same script with `-CopilotHook`. It blocks once on failure and asks the agent to rerun
+verification after fixing the issue instead of looping.
 
 ## On Failure
 
