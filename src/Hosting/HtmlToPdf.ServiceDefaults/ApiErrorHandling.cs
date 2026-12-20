@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
@@ -10,7 +11,8 @@ namespace HtmlToPdf.ServiceDefaults;
 
 public sealed class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,
-    IHostEnvironment environment) : IExceptionHandler
+    IHostEnvironment environment,
+    IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
@@ -36,11 +38,13 @@ public sealed class GlobalExceptionHandler(
         }
 
         httpContext.Response.StatusCode = problem.Status.Value;
-        await httpContext.Response.WriteAsJsonAsync(
-            problem,
-            contentType: "application/problem+json",
-            options: null,
-            cancellationToken: cancellationToken);
+
+        await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            ProblemDetails = problem,
+            Exception = exception
+        });
 
         return true;
     }
@@ -50,8 +54,13 @@ public static class ApiErrorHandlingExtensions
 {
     public static IServiceCollection AddGlobalErrorHandling(this IServiceCollection services)
     {
-        services.AddProblemDetails();
+        // Override the framework default (Activity.Id, a full traceparent) with the OpenTelemetry TraceId.
+        services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+            context.ProblemDetails.Extensions["traceId"] = GetTraceId(context.HttpContext));
         services.AddExceptionHandler<GlobalExceptionHandler>();
         return services;
     }
+
+    internal static string GetTraceId(HttpContext httpContext) =>
+        Activity.Current?.TraceId.ToString() ?? httpContext.TraceIdentifier;
 }

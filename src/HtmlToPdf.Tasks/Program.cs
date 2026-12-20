@@ -18,7 +18,10 @@ builder.AddServiceDefaults();
 builder.AddSerilogDefaults("HtmlToPdf.Tasks");
 
 builder.Services.AddOpenApi(options =>
-    options.AddDocumentTransformer<BearerSchemeDocumentTransformer>());
+{
+    options.AddDocumentTransformer<BearerSchemeDocumentTransformer>();
+    options.AddOperationTransformer<GlobalErrorResponsesOperationTransformer>();
+});
 
 builder.Services.AddGlobalErrorHandling();
 
