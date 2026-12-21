@@ -3,10 +3,6 @@ title: Application backlog
 description: Vertical-slice story index and planning readiness for the HtmlToPdf MVP.
 ---
 
-## Architecture follow-up
-
-S12 is implemented with worker-owned Chromium. [S15](archive/S15/S15-extract-isolated-renderer.md) tracks the separate refactor required by [ADR-004](adr/ADR-004-colocate-renderer-api-and-chromium.md): colocate a rendering API and Chromium in their own container, with storage and task processing retained by the worker. S12 is not reopened. S13 can proceed independently of S15; S04 follows S15 so recovery covers the new HTTP boundary.
-
 ## Story Index
 
 | ID | Story | Status | Depends On | PRD Requirements |
