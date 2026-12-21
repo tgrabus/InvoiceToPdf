@@ -1,12 +1,11 @@
+---
+status: accepted
+date: 2026-11-03
+scope: [tasks, renderer]
+supersedes: ADR-001
+---
+
 # ADR-004: Isolated HTML-only renderer that launches its own Chromium
-
-## Status
-
-Accepted. Partially supersedes ADR-001: Playwright remains the library, but the renderer boundary and browser lifecycle are defined here.
-
-## Date
-
-2026-11-03
 
 ## Context
 

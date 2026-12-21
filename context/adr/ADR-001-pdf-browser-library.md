@@ -1,12 +1,10 @@
+---
+status: accepted
+date: 2026-10-06
+scope: [renderer]
+---
+
 # ADR-001: Use Playwright .NET for Chromium PDF rendering
-
-## Status
-
-Accepted; partially superseded by ADR-004.
-
-## Date
-
-2026-10-06
 
 ## Context
 
@@ -34,9 +32,6 @@ Use `Microsoft.Playwright` with local headless Chromium. It is the official .NET
 
 ## Consequences
 
-- One browser per renderer is reused, with fresh, disposed contexts, bounded concurrency, and render timeouts.
-- Durable recovery remains application-owned.
-- Browser sandbox or privilege exceptions require an explicit security decision.
 - Changing the library later means changing the renderer only, because contracts are library-independent.
 
 ## References
