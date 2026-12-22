@@ -6,43 +6,29 @@ Test each behavior at the narrowest boundary that can prove it. Enter through th
 
 Default to use-case acceptance for business behavior. Use theory data for inputs with the same expected outcome. Add tests at other boundaries only for distinct evidence.
 
-| Test type | Category | Entry point | Evidence |
+| Test type | Use when you need to prove | Entry point | Category |
 | --- | --- | --- | --- |
-| Use-case acceptance | `Unit`, `Acceptance` | Use case with real business objects and substituted output ports | Result or observable effect, such as a saved task or queued message |
-| Domain unit | `Unit` | Domain behavior, not passive data or trivial accessors | Complex invariant or edge case; use-case acceptance proves the rule is used |
-| Adapter integration | `Integration` | Real adapter through its application port | Protocol or provider contract, such as blob storage or HTTP request and response mapping |
-| Hosted integration | `Integration` | HTTP or worker entry point through the real host | Wiring and delivery: routing, auth, response mapping, or acknowledgement |
-| End-to-end | `E2E` | Public API through Aspire AppHost | Critical user outcome requiring Tasks, Renderer, and storage together |
-| Architecture | `Architecture` | Compiled code, including external SDK references | Module isolation, slice conventions, and dependency direction; not runtime wiring |
+| Use-case acceptance | Result or observable effect, such as a saved task or queued message | Use case with real business objects and substituted output ports | `Unit`, `Acceptance` |
+| Domain unit | Complex invariant or edge case; use-case acceptance proves the rule is used | Domain behavior, not passive data or trivial accessors | `Unit` |
+| Adapter integration | Protocol or provider contract, such as blob storage or HTTP request and response mapping | Real adapter through its application port | `Integration` |
+| Hosted integration | Wiring and delivery: routing, auth, response mapping, or acknowledgement | HTTP or worker entry point through the real host | `Integration` |
+| End-to-end | Critical user outcome requiring Tasks, Renderer, and storage together | Public API through Aspire AppHost | `E2E` |
+| Architecture | Module isolation, slice conventions, and dependency direction; not runtime wiring | Compiled code, including external SDK references | `Architecture` |
 
-## Choose the dependency
+## Choose a test double
 
-```mermaid
-flowchart TD
-    subject{"What boundary does the test cross?"}
-    domain_obj["Domain object or policy"]
-    handler["Application handler or use case"]
-    gateway["Gateway adapter"]
-    endpoint["HTTP endpoint or worker entry point"]
+Use real objects by default. Keep domain objects and use cases real. When isolating a use case from external dependencies, substitute its existing output ports.
 
-    subject -->|Pure business rule| domain_obj
-    subject -->|Orchestration| handler
-    subject -->|I/O contract| gateway
-    subject -->|Delivery or wiring| endpoint
-
-    domain_obj --> d_out["Use real domain objects. No doubles."]
-    handler -->|Fixed response or failure| h_stub["Stub the output port."]
-    handler -->|Stateful behavior| h_fake["Use an in-memory fake."]
-    handler -->|Interaction is the required outcome| h_mock["Verify the call through the output port."]
-    gateway -->|Azure Storage| g_storage["Run the real adapter with Azurite via Testcontainers."]
-    gateway -->|HTTP| g_http["Run the real adapter against a controlled HTTP server."]
-    endpoint --> e_out["Run the real host composition. Replace only dependencies outside the behavior under test."]
-```
+- **Stub:** Return a fixed response or simulate a failure.
+- **Fake:** Use an in-memory implementation when the test needs state across calls.
+- **Interaction verification:** Assert a call or its absence only when it is part of the contract. Otherwise, assert the result or effect.
 
 ## Verify production wiring
 
+- In hosted tests, use the real host composition. Replace only dependencies outside the behavior under test.
 - When changing an endpoint, worker entry point, or registration, check that a hosted test reaches the intended use case through the production composition root.
-- When changing an adapter contract, exercise the real adapter. If a hosted test replaces that adapter, it cannot prove the production binding. Cover that binding with a hosted or end-to-end test that leaves it in place.
+- When changing an adapter contract, exercise the real adapter. Run storage adapters against Azurite via Testcontainers and HTTP adapters against a controlled server.
+- If a hosted test replaces that adapter, it cannot prove the production binding. Cover that binding with a hosted or end-to-end test that leaves it in place.
 
 ## Test Project Organization
 

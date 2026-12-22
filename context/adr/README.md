@@ -17,6 +17,7 @@ ms.topic: overview
 | [ADR-007](ADR-007-use-case-pipeline-and-error-contract.md) | Use-case pipeline | Accepted | One generic use-case contract, typed errors, cross-cutting decorators, RFC 9457 HTTP errors. |
 | [ADR-008](ADR-008-deny-by-default-endpoint-access.md) | Endpoint access | Accepted | Global fallback policy requires authentication; only health probes and the development API description opt out. |
 | [ADR-009](ADR-009-renderer-minimal-service.md) | Renderer architecture style | Accepted | Plain minimal web API: endpoint calls one rendering component; no slices, ports, or use-case pipeline. |
+| [ADR-010](ADR-010-task-recovery.md) | Task recovery | Proposed | The task registry owns attempt ownership and the attempt limit; overdue tasks can be requeued without relying on the original message. |
 
 ## Index rules
 
