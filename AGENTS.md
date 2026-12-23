@@ -1,21 +1,15 @@
-This is HTML to PDF conversion solution written in .NET.
+# InvoiceToPdf
 
-## Context files
+Invoice HTML → PDF solution in .NET.
 
-Load these on demand; do not read them all upfront.
+## Read conditionally when working in this repo
 
-- `context/prd.md` - product requirements; read for scope and goals.
-- `context/tech-stack.md` - architecture, project responsibilities, technologies, and versions; read before exploring, reviewing, or changing code.
-- [Testing strategy](context/testing-strategy.md) - test boundaries, doubles, wiring, and repository conventions; read when planning, writing, or reviewing tests.
-- `context/roadmap.md` - roadmap and story ordering.
-- `context/adr/` - architecture decision records
-- `context/changes/Sxx/` - one story file per roadmap story;
-
-
-## Project Structure
-
-- `src/` holds codebase.
-- `tests/` holds test projects.
+- [tech-stack](context/tech-stack.md): before changing code; modules, versions, responsibilities.
+- [testing-strategy](context/testing-strategy.md): writing or reviewing tests.
+- [adr/README](context/adr/README.md): changing a module; filter ADRs by scope.
+- [prd](context/prd.md), [roadmap](context/roadmap.md): scope questions, story order.
+- [shape-notes](context/shape-notes.md): original vision, personas, case-study goals (Polish).
+- `context/changes/Sxx/`: working on story Sxx. `context/archive/`: finished stories, ignore unless asked.
 
 ## Plan Mode
 
