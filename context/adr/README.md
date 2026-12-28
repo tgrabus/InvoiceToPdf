@@ -23,8 +23,6 @@ ms.topic: overview
 
 * Read this index first; open the relevant ADR for rationale, alternatives, or detailed constraints. ADR files are authoritative.
 * Update the corresponding row when adding, accepting, superseding, or refining an ADR; preserve links to superseded records.
-* When an ADR only refines another, consolidate it into the surviving ADR, note the consolidation in the body under the title, and remove the refining file.
-* Every module (bounded context or technical service) has exactly one architecture-style ADR. Read it before changing the module, and add one when adding a module. The module-to-style map lives in [tech-stack.md](../tech-stack.md).
 * Every ADR starts with YAML frontmatter, the authoritative source for its metadata:
   * `status`: `proposed`, `accepted`, `superseded`, `deprecated`, or `rejected`.
   * `date`: decision date, `YYYY-MM-DD`.
