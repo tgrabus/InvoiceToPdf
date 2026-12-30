@@ -12,6 +12,7 @@ description: Vertical-slice story index and planning readiness for the HtmlToPdf
 | S11 | [Retrieve invoice task status](archive/S11/S11-task-status.md) | Done | S01, S14 | [FR-005](prd.md#functional-requirements) |
 | S12 | [Process a single-page invoice task](archive/S12/S12-process-single-page-invoice.md) | Done | S01, S11 | [FR-007](prd.md#functional-requirements), [NFR-008](prd.md#non-functional-requirements) (success path only) |
 | S15 | [Refactor S12 to use an isolated rendering API](archive/S15/S15-extract-isolated-renderer.md) | Done | S12 | Preserves [FR-007](prd.md#functional-requirements) and [NFR-008](prd.md#non-functional-requirements); implements [ADR-004](adr/ADR-004-colocate-renderer-api-and-chromium.md) |
+| S16 | [Handle infrastructure failures generically](changes/S16/S16-generic-infrastructure-failures.md) | Draft | S01, S11 | Preserves [FR-001](prd.md#functional-requirements) and [FR-005](prd.md#functional-requirements); amends [ADR-007](adr/ADR-007-use-case-pipeline-and-error-contract.md) |
 | S13 | [Retrieve a generated invoice PDF](changes/S13/S13-retrieve-invoice-pdf.md) | Ready for Planning | S12, S14 | [FR-008](prd.md#functional-requirements) |
 | S04 | Recover accepted work after interruption | Placeholder | S12, S15 | [FR-009, FR-010](../prd.md#functional-requirements), [NFR-008](../prd.md#non-functional-requirements) |
 | S06 | Retain each successful PDF for its default availability period | Placeholder | S13 | [FR-014](../prd.md#functional-requirements) |
@@ -33,6 +34,8 @@ flowchart LR
     S12 --> S04["S04 Recover interrupted work"]
     S15 --> S04
     S13 --> S06["S06 Retain successful PDFs"]
+    S01 --> S16["S16 Generic infrastructure failures"]
+    S11 --> S16
 ```
 
 ## Streams
@@ -45,6 +48,7 @@ Streams group the existing stories into delivery tracks, not additional scope or
 | B      | Interrupted-work recovery | `S04`                             | Follow S15; cover failures across the worker/renderer HTTP boundary. Recovery can proceed alongside S13. |
 | C      | PDF availability        | `S06`                               | Branch from A after S13; retention can proceed alongside S04 without depending on it.   |
 | D      | Rendering isolation     | `S12 -> S15`                        | Refactor completed S12 under ADR-004; update renderer ownership, HTTP integration, packaging, and local composition. |
+| E      | Error handling simplification | `S16`                         | Deliver before S13, so the download slice starts without dependency-specific error mapping. Not a hard dependency. |
 
 ## Readiness
 

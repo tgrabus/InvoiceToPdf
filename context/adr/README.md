@@ -1,8 +1,6 @@
 ---
 title: "Architecture decision index"
 description: Quick lookup of ADR topics, statuses, and accepted decisions.
-ms.date: 2026-12-04
-ms.topic: overview
 ---
 
 ## Decisions
@@ -22,10 +20,5 @@ ms.topic: overview
 ## Index rules
 
 * Read this index first; open the relevant ADR for rationale, alternatives, or detailed constraints. ADR files are authoritative.
-* Update the corresponding row when adding, accepting, superseding, or refining an ADR; preserve links to superseded records.
-* Every ADR starts with YAML frontmatter, the authoritative source for its metadata:
-  * `status`: `proposed`, `accepted`, `superseded`, `deprecated`, or `rejected`.
-  * `date`: decision date, `YYYY-MM-DD`.
-  * `scope`: list of affected modules, such as `[tasks]`, `[renderer]`, or `[tasks, renderer]`. Before changing a module, read every accepted ADR whose scope includes it.
-  * `supersedes` and `superseded-by`: ADR IDs; include only when they apply. Explain a partial supersession in one sentence under the title.
-* Keep the Status column in this index consistent with the frontmatter.
+* Update the index whenever an ADR is added, accepted, superseded, or otherwise modified.
+* The Status column reflects the decision state of each ADR; keep it consistent with the frontmatter.

@@ -18,13 +18,14 @@ so that I can inspect that invoice without waiting for unrelated tasks or the wh
 
 ## Domain Examples
 
-| Task                                   | Recorded state | Task PDF         | Expected download            |
+| Task                                   | Recorded state | PDF in storage   | Expected download            |
 | -------------------------------------- | -------------- | ---------------- | ---------------------------- |
 | `00000000-0000-0000-0000-000000000003` | Succeeded      | Stored           | Returns that task's Task PDF |
 | `00000000-0000-0000-0000-000000000004` | Succeeded      | No longer stored | Reports PDF not found        |
 | `00000000-0000-0000-0000-000000000001` | Pending        | None             | Reports PDF not found        |
 | `00000000-0000-0000-0000-000000000002` | Processing     | None             | Reports PDF not found        |
 | `00000000-0000-0000-0000-000000000005` | Failed         | None             | Reports PDF not found        |
+| `00000000-0000-0000-0000-000000000006` | Failed         | Stored           | Reports PDF not found        |
 | `00000000-0000-0000-0000-000000000099` | Not recorded   | None             | Reports task not found       |
 
 ## Acceptance Criteria
@@ -71,7 +72,7 @@ Then the download reports that the PDF was not found
 
 ## Out of Scope
 
-- Caching of the Task PDF. No response sets cache headers.
+- Caching of the Task PDF. The `200` response sets no cache headers.
 - Visual verification of PDF content, manual or automated.
 
 ## API Contract
@@ -82,15 +83,17 @@ Then the download reports that the PDF was not found
 
 - `Content-Type: application/pdf`
 - `Content-Length`: size of the stored PDF
-- `Content-Disposition: attachment; filename="{taskId}.pdf"`, with the task ID in
+- `Content-Disposition`: attachment with file name `{taskId}.pdf`, with the task ID in
   hyphenated form
 - Whole file only; `Range` requests are ignored.
 
 | Case                                        | Status | `errorCode`                      |
 | ------------------------------------------- | ------ | -------------------------------- |
+| Malformed task ID                           | 400    | None                             |
 | Unknown task                                | 404    | `task_not_found`                 |
 | Pending, Processing or Failed               | 404    | `pdf_not_found`                  |
 | Succeeded, PDF no longer stored             | 404    | `pdf_not_found`                  |
+| Succeeded, no recorded PDF name             | 404    | `pdf_not_found`                  |
 | Temporary task or PDF storage failure       | 503    | `submission_storage_unavailable` |
 | Any other failure before the response starts | 500    | `unexpected_error`               |
 
@@ -103,12 +106,13 @@ Then the download reports that the PDF was not found
 ## Design
 
 - **Approach:** stream the PDF through the Tasks API. Rejected alternatives:
-  - Load the whole PDF in memory: goes against the streaming approach of
-    [ADR-003](../../adr/ADR-003-pass-documents-by-reference.md).
-  - Redirect to a signed storage link: bypasses the token check.
+  - Load the whole PDF in memory: memory use grows with PDF size and parallel downloads.
+  - Redirect to a signed storage link: the link works without a token until it expires, and
+    it exposes storage names.
 - **Slice:** new `Features/DownloadTaskPdf` with `DownloadTaskPdfQuery(TaskId TaskId)`
-  and `DownloadTaskPdfResponse(Stream Content)`
-  ([ADR-005](../../adr/ADR-005-tasks-vertical-slices.md)).
+  and `DownloadTaskPdfResponse(Stream Content, long Length)`
+  ([ADR-005](../../adr/ADR-005-tasks-vertical-slices.md)). The endpoint sets
+  `Content-Length` from `Length` and disposes the stream.
 - **Ports:**
   - `IDownloadTaskStore`: `Task<HtmlToPdfTask?> FindTaskAsync(TaskId, CancellationToken)`.
     Existing signature, implemented by `AzureTableTaskStore`.
@@ -129,14 +133,14 @@ Follows [testing-strategy.md](../../testing-strategy.md).
 | T1 | Use-case acceptance | Returns the requested task's PDF, not another task's                        | AC-01 |
 | T2 | Use-case acceptance | Unknown task returns `task_not_found`                                       | AC-02 |
 | T3 | Use-case acceptance | Pending, Processing and Failed (theory) return `pdf_not_found`              | AC-03 |
-| E1 | Use-case acceptance | Succeeded task with a missing file returns `pdf_not_found`                  | AC-04 |
 | T4 | Hosted integration  | 200, contract headers and exact bytes through the real host and storage     | AC-01 |
 | T5 | End-to-end          | The existing invoice journey also downloads a file starting with `%PDF-`    | AC-01 |
+| T8 | Use-case acceptance | Succeeded task with a missing file returns `pdf_not_found`                  | AC-04 |
 
-Deliberately not tested: the 404 response over HTTP with real storage, the temporary
-storage failure mapping, a Succeeded task without a recorded PDF name, 401, malformed
-ID, mid-transfer failure, and cancellation. Check the storage adapter's missing-file
-and outage handling in code review.
+Deliberately not tested: the temporary storage failure mapping, a missing container, a
+Succeeded task without a recorded PDF name, malformed ID, mid-transfer failure, and
+cancellation. Check outage and missing-container handling of both storage adapters in
+code review.
 
 ## Dependencies
 
@@ -151,6 +155,8 @@ and outage handling in code review.
 | ---------------------------------------------------- | ------------------- |
 | FR-008                                               | AC-01, AC-02, AC-04 |
 | FR-005 (no PDF for unfinished tasks)                 | AC-03               |
+| FR-014, PRD AC-10 (PDF stays downloadable)           | Partial: read path only; retention is S06 |
+| NFR-001, PRD AC-07 (token required)                  | T7                  |
 | PRD AC-05 (download returns exactly that task's PDF) | AC-01               |
 
 ## Effort
