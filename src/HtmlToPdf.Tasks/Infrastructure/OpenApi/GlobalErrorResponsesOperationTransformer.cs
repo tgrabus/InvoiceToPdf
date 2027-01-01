@@ -25,9 +25,9 @@ internal sealed class GlobalErrorResponsesOperationTransformer : IOpenApiOperati
             operation.Responses.TryAdd("401", new OpenApiResponse
             {
                 Description = "Unauthorized",
-                Content = new Dictionary<string, OpenApiMediaType>
+                Content = new Dictionary<string, IOpenApiMediaType>
                 {
-                    ["application/problem+json"] = new()
+                    ["application/problem+json"] = new OpenApiMediaType
                     {
                         Schema = problemDetailsSchema
                     }
@@ -40,9 +40,9 @@ internal sealed class GlobalErrorResponsesOperationTransformer : IOpenApiOperati
             operation.Responses.Add("500", new OpenApiResponse
             {
                 Description = "Internal Server Error",
-                Content = new Dictionary<string, OpenApiMediaType>
+                Content = new Dictionary<string, IOpenApiMediaType>
                 {
-                    ["application/problem+json"] = new()
+                    ["application/problem+json"] = new OpenApiMediaType
                     {
                         Schema = problemDetailsSchema
                     }

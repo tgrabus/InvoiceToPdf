@@ -14,7 +14,7 @@
 
 | Tool or technology                    | Purpose and status                                                |
 | ------------------------------------- | ----------------------------------------------------------------- |
-| C# and .NET 10                        | Language and runtime for all projects.                            |
+| C# and .NET 11                        | Language and runtime for all projects.                            |
 | ASP.NET Core                          | HTTP APIs and background processing.                              |
 | .NET Aspire                           | Local orchestration for the host, renderer, and storage emulator. |
 | Azure Storage (Blob, Queue, Table)    | Document store, task queue, and task registry. Implements ADR-003 with streamed block blob uploads committed only on success. |
